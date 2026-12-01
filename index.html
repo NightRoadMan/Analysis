@@ -1132,6 +1132,20 @@ button.mo-ln{text-decoration:none}
 .mo-prep .im{width:44px;height:44px;border-radius:50%;background-color:var(--brand-tint);background-size:34px}
 .mo-prep b{white-space:nowrap}
 
+/* деталька клиники/лабы по 619:20514 (01.12) */
+.cl-hero{height:284px}
+.cl-about.cl{-webkit-line-clamp:9}
+.cl-tab{font-weight:600}
+.cl-ct .h{font-size:18px;line-height:24px}
+.cl-ct .s{font-size:16px;line-height:24px;font-weight:400}
+.cl-ftr .pr{font-size:16px;font-weight:600;line-height:20px}
+.cl-pane.prices{background:var(--base)}
+.cl-pc{border-radius:20px}
+.cl-pc .n{font-size:14px;line-height:20px;font-weight:500}
+.cl-pp b{font-size:16px;line-height:20px;font-weight:600}
+.cl-ptsbar{padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;line-height:20px}
+.cl-ptsbar svg:first-child{width:24px;height:24px}
+
 </style>
 </head>
 <body>
@@ -2391,7 +2405,8 @@ function clPlace(src){
   const kushB=L===KUSH?{rate:'5.0',rcount:'1 оценка'}:L.brand.k==='rem'?{}:{ /* Рэмси — рейтинг из макета 620:22245 */rate:L.rate?String(L.rate).replace(',','.'):B.rate,rcount:L.rev?`${L.rev} ${plural(L.rev,'отзыв','отзыва','отзывов')}`:B.rcount};
   const a=String(L.a).replace(/^г\. Санкт-Петербург, /,'');
   const st=L.n.replace(/^\S+\s+/,''); // «на Кушелевской дороге»
-  return Object.assign({key:src,L,name:L.n,addr:a,metro:L.metro,mc:L.mc,md:L.md},B,kushB,{about:B.about.replace('@@ST@@',st)});
+  const own=(L.brand.k==='inv'&&L!==KUSH)?{hero:null,map:null}:{}; // фото и карта Кушелевской — только у неё
+  return Object.assign({key:src,L,name:L.n,addr:a,metro:L.metro,mc:L.mc,md:L.md},B,kushB,own,{about:B.about.replace('@@ST@@',st)});
 }
 const CL={src:null,ctx:null,tab:'info',only:false,q:'',more:false};
 function clLab(){return CL.src==='poly'?null:clPlace(CL.src).L}
@@ -2462,7 +2477,7 @@ function clPrices(P){
   }
   else body=(CL.only?'':svc.map(r=>clSvc(P,r)).join(''))+ids.map(id=>clRow(P,id)).join('');
   if(!body) body=`<div class="empty"><b>${CL.only?'Анализов не нашли':'Ничего не нашли'}</b><span>${CL.only?`По запросу «${esc(CL.q)}» анализов здесь нет.`:'Попробуйте изменить запрос.'}</span><button class="btn t" data-act="${CL.only?'cl-allsvc':'cl-clearq'}">${CL.only?'Искать во всех услугах':'Сбросить поиск'}</button></div>`;
-  return `<div class="cl-pane">
+  return `<div class="cl-pane prices">
    <label class="inp cl-inp">${SEARCHIC}<input id="cl-q" type="text" placeholder="Поиск по услуге и анализам" value="${esc(CL.q)}" autocomplete="off" aria-label="Поиск по услуге и анализам"></label>
    ${P.kind==='free'?'':`<div class="cl-ptsbar">${SV.coinY}<span>Доступна оплата баллами</span>${SV.infoC}</div>`}
    <div class="cl-frow"><button class="cl-fchip" data-act="cl-only" aria-pressed="${CL.only}">${CLSV(CLP.flask,'#F3AA00',18,2)}Только анализы${CL.only?`<span class="fx">${FX}</span>`:''}</button></div>
@@ -2530,6 +2545,8 @@ function renderClinicFooter(){
     f.className='ftr cl-ftr';
     f.innerHTML=`<div class="r1"><div class="nm"><b>${esc(shortName(i.name))}</b><span>Готовность за ${esc(i.days||'1 день')}</span></div><div class="pr">${fmt(clPrice(P.L,CL.ctx))}</div></div><div class="r2">${main}${sq}</div>${hi()}`;
     $('#cl-body').style.paddingBottom='230px';
+  } else if(CL.tab==='prices'){ // 620:24746: на «Ценах» без контекста футера нет
+    f.hidden=true; $('#cl-body').style.paddingBottom='40px';
   } else {
     f.className='ftr cl-ftr nb';
     f.innerHTML=`<button class="big wide cl-cta" data-act="cl-svc"><span class="m">Записаться</span><span class="r">${SV.coinY}+100</span></button>${hi()}`;
@@ -2802,7 +2819,7 @@ let BK=null; // {L, ids, one, mode, day, time, usePts, c1, c2, k, fio, b, phone}
 const BK_MODES=[['auto','Как в макете'],['call','Позвонить'],['callback','Обратный звонок'],['rtz','Онлайн-запись по расписанию']];
 let BK_OVR='auto';
 function bkMode(n,one){return BK_OVR!=='auto'?BK_OVR:(one||n===1)?'rtz':'call'}
-const BK_PH='+7 (812) 622-45-56';
+const BK_PH='+7 (812) 210-51-99'; // как в детальке Рэмси 620:22245
 const IC_PEN='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l1-4.5L15.8 4.7a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L8.5 19 4 20Z"/></svg>';
 const IC_BOLT='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1 3 9h4.3l-1 6L13 6.8H8.6L9.2 1Z"/></svg>';
 const IC_PH16='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 3.3 9.4 7c.4.7.3 1.5-.3 2l-1.2 1.1a11.5 11.5 0 0 0 6 6l1.1-1.2c.5-.6 1.3-.7 2-.3l3.7 2.2c.7.4.9 1.3.5 2l-1.1 1.7c-.6.9-1.6 1.4-2.6 1.2C10.3 20.6 3.4 13.7 2.3 6.5c-.2-1 .3-2 1.2-2.6L5.2 2.8c.7-.4 1.6-.2 2 .5Z"/></svg>';
@@ -3145,7 +3162,7 @@ const WGEO=[ // районы и метро карточек «Где сдать�
  {d:'Московский',m:['Московская','Парк Победы']}];
 const MCOL={'Парк Победы':'#0078C9','Беговая':'#009A49','Маяковская':'#009A49','Площадь Восстания':'#D6083B','Владимирская':'#D6083B','Ленинский проспект':'#D6083B','Проспект Большевиков':'#EA7125','Проспект Просвещения':'#0078C9','Василеостровская':'#009A49','Петроградская':'#0078C9','Обводный канал':'#702785','Лиговский проспект':'#EA7125','Московская':'#0078C9'};
 PLACES.filter(p=>p.t==='metro').forEach(p=>MCOL[p.n]=p.c);
-const WRATE=[null,null,[4.5,36],[4.8,112],[4.2,18],[4.6,74],[4.9,203],null,[4.3,51],[4.7,129]]; // рейтинг и отзывы, чтобы сортировка была видна
+const WRATE=[null,null,[4.5,36],[4.8,112],[4.2,18],[4.6,74],[4.9,203],null,[4.3,51],[4.8,101]]; // Рэмси — как в детальке 620:22245 // рейтинг и отзывы, чтобы сортировка была видна
 const WNOPTS=new Set([8,9]); // без оплаты баллами — чтобы фильтр «Оплата баллами» что-то убирал
 LABS.forEach(L=>{L.dist=L.x<750?(L.y<850?'Приморский':'Петроградский'):(L.y<850?'Выборгский':'Калининский')});
 const DF={pts:false,full:false,metro:new Set(),dist:new Set(),sort:'pop'};

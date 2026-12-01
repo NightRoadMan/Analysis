@@ -6,7 +6,7 @@ let BK=null; // {L, ids, one, mode, day, time, usePts, c1, c2, k, fio, b, phone}
 const BK_MODES=[['auto','Как в макете'],['call','Позвонить'],['callback','Обратный звонок'],['rtz','Онлайн-запись по расписанию']];
 let BK_OVR='auto';
 function bkMode(n,one){return BK_OVR!=='auto'?BK_OVR:(one||n===1)?'rtz':'call'}
-const BK_PH='+7 (812) 622-45-56';
+const BK_PH='+7 (812) 210-51-99'; // как в детальке Рэмси 620:22245
 const IC_PEN='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l1-4.5L15.8 4.7a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L8.5 19 4 20Z"/></svg>';
 const IC_BOLT='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.2 1 3 9h4.3l-1 6L13 6.8H8.6L9.2 1Z"/></svg>';
 const IC_PH16='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 3.3 9.4 7c.4.7.3 1.5-.3 2l-1.2 1.1a11.5 11.5 0 0 0 6 6l1.1-1.2c.5-.6 1.3-.7 2-.3l3.7 2.2c.7.4.9 1.3.5 2l-1.1 1.7c-.6.9-1.6 1.4-2.6 1.2C10.3 20.6 3.4 13.7 2.3 6.5c-.2-1 .3-2 1.2-2.6L5.2 2.8c.7-.4 1.6-.2 2 .5Z"/></svg>';

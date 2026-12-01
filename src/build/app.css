@@ -1120,3 +1120,17 @@ button.mo-ln{text-decoration:none}
 .mo-prep{gap:10px;padding:10px 12px}
 .mo-prep .im{width:44px;height:44px;border-radius:50%;background-color:var(--brand-tint);background-size:34px}
 .mo-prep b{white-space:nowrap}
+
+/* деталька клиники/лабы по 619:20514 (01.12) */
+.cl-hero{height:284px}
+.cl-about.cl{-webkit-line-clamp:9}
+.cl-tab{font-weight:600}
+.cl-ct .h{font-size:18px;line-height:24px}
+.cl-ct .s{font-size:16px;line-height:24px;font-weight:400}
+.cl-ftr .pr{font-size:16px;font-weight:600;line-height:20px}
+.cl-pane.prices{background:var(--base)}
+.cl-pc{border-radius:20px}
+.cl-pc .n{font-size:14px;line-height:20px;font-weight:500}
+.cl-pp b{font-size:16px;line-height:20px;font-weight:600}
+.cl-ptsbar{padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;line-height:20px}
+.cl-ptsbar svg:first-child{width:24px;height:24px}

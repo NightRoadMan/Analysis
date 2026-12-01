@@ -62,7 +62,8 @@ function clPlace(src){
   const kushB=L===KUSH?{rate:'5.0',rcount:'1 оценка'}:L.brand.k==='rem'?{}:{ /* Рэмси — рейтинг из макета 620:22245 */rate:L.rate?String(L.rate).replace(',','.'):B.rate,rcount:L.rev?`${L.rev} ${plural(L.rev,'отзыв','отзыва','отзывов')}`:B.rcount};
   const a=String(L.a).replace(/^г\. Санкт-Петербург, /,'');
   const st=L.n.replace(/^\S+\s+/,''); // «на Кушелевской дороге»
-  return Object.assign({key:src,L,name:L.n,addr:a,metro:L.metro,mc:L.mc,md:L.md},B,kushB,{about:B.about.replace('@@ST@@',st)});
+  const own=(L.brand.k==='inv'&&L!==KUSH)?{hero:null,map:null}:{}; // фото и карта Кушелевской — только у неё
+  return Object.assign({key:src,L,name:L.n,addr:a,metro:L.metro,mc:L.mc,md:L.md},B,kushB,own,{about:B.about.replace('@@ST@@',st)});
 }
 const CL={src:null,ctx:null,tab:'info',only:false,q:'',more:false};
 function clLab(){return CL.src==='poly'?null:clPlace(CL.src).L}
@@ -133,7 +134,7 @@ function clPrices(P){
   }
   else body=(CL.only?'':svc.map(r=>clSvc(P,r)).join(''))+ids.map(id=>clRow(P,id)).join('');
   if(!body) body=`<div class="empty"><b>${CL.only?'Анализов не нашли':'Ничего не нашли'}</b><span>${CL.only?`По запросу «${esc(CL.q)}» анализов здесь нет.`:'Попробуйте изменить запрос.'}</span><button class="btn t" data-act="${CL.only?'cl-allsvc':'cl-clearq'}">${CL.only?'Искать во всех услугах':'Сбросить поиск'}</button></div>`;
-  return `<div class="cl-pane">
+  return `<div class="cl-pane prices">
    <label class="inp cl-inp">${SEARCHIC}<input id="cl-q" type="text" placeholder="Поиск по услуге и анализам" value="${esc(CL.q)}" autocomplete="off" aria-label="Поиск по услуге и анализам"></label>
    ${P.kind==='free'?'':`<div class="cl-ptsbar">${SV.coinY}<span>Доступна оплата баллами</span>${SV.infoC}</div>`}
    <div class="cl-frow"><button class="cl-fchip" data-act="cl-only" aria-pressed="${CL.only}">${CLSV(CLP.flask,'#F3AA00',18,2)}Только анализы${CL.only?`<span class="fx">${FX}</span>`:''}</button></div>
@@ -201,6 +202,8 @@ function renderClinicFooter(){
     f.className='ftr cl-ftr';
     f.innerHTML=`<div class="r1"><div class="nm"><b>${esc(shortName(i.name))}</b><span>Готовность за ${esc(i.days||'1 день')}</span></div><div class="pr">${fmt(clPrice(P.L,CL.ctx))}</div></div><div class="r2">${main}${sq}</div>${hi()}`;
     $('#cl-body').style.paddingBottom='230px';
+  } else if(CL.tab==='prices'){ // 620:24746: на «Ценах» без контекста футера нет
+    f.hidden=true; $('#cl-body').style.paddingBottom='40px';
   } else {
     f.className='ftr cl-ftr nb';
     f.innerHTML=`<button class="big wide cl-cta" data-act="cl-svc"><span class="m">Записаться</span><span class="r">${SV.coinY}+100</span></button>${hi()}`;
