@@ -14,6 +14,8 @@ const ic=(k,w,h)=>`<span class="ic" style="width:${w}px;height:${h||w}px">${IC[k
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10==1&&m100!=11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
 const anW=n=>`${n}${nb}${plural(n,'анализ','анализа','анализов')}`;
 const maxPrice=i=>r10(i.price*2.4);
+const FROMP={}; // «от» = самая низкая цена анализа среди лабораторий и клиник прототипа, чтобы деталька, карта и «Где сдать» сходились
+function fromPrice(i){if(FROMP[i.id]==null){let m=Infinity;try{LABS.forEach(L=>{if(labHas(L,i.id))m=Math.min(m,labPrice(L,i.id))});WLABS.forEach((w,k)=>{m=Math.min(m,labPrice(wlab(k),i.id))})}catch(e){} FROMP[i.id]=isFinite(m)?m:i.price} return FROMP[i.id]}
 const clinicWord=n=>`В ${n} ${plural(n,'клинике','клиниках','клиниках')}`;
 const isBlood=i=>/кров/i.test(i.bio);
 const bloodOf=L=>(L&&L.blood)||380; // взятие крови: у Инвитро на Кушелевской 250 ₽ (Figma 620:26285), иначе 380 ₽
@@ -88,7 +90,9 @@ const CONTACT={phone:'+7 911 167 45 67',email:'analysis@napopravku.ru'};
 const stack=[]; let cur=null;
 const VITRINA=new Set(['s-cat','s-ctg','s-detail']); // экраны, где плавает мини-корзина
 const TABS={'s-home':'home','s-orders':'orders'}; // экраны с таббаром: главная и «Мои записи»
-function show(id){CUR_ID=id;
+function show(id){const was=CUR_ID;CUR_ID=id;
+  if(id==='s-home'&&typeof rxFix==='function')requestAnimationFrame(rxFix);
+  if(id==='s-cart'&&was!=='s-cart'&&typeof chgOpenCart==='function')setTimeout(chgOpenCart,200);
   $$('.scr').forEach(s=>s.hidden=s.id!==id);
   const tb=TABS[id]; $('#tabbar').hidden=!tb; if(tb)$$('#tabbar .tbi').forEach(b=>{const on=b.dataset.tab===tb;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   updateFooters(id); // внутри: контролы над телефоном только на своих экранах (Артем, 26.11)
@@ -106,11 +110,13 @@ function render(view){
   else if(view.s==='detail'){renderDetail(view.id);show('s-detail');}
   else if(view.s==='cart'){renderCart();show('s-cart');}
   else if(view.s==='map'){show('s-map');renderMap(true);}
+  else if(view.s==='geo'){show('s-geo');renderGeo();}
   else if(view.s==='pat'){renderPat();show('s-pat');}
   else if(view.s==='co'){renderCO();show('s-co');}
   else if(view.s==='res'){renderRes();show('s-res');}
   else if(view.s==='ok'){renderOK(view);show('s-ok');}
   else if(view.s==='fail'){show('s-fail');}
+  else if(view.s==='wait'){renderWait();show('s-wait');}
   else if(view.s==='bk'){renderBK();show('s-bk');}
   else if(view.s==='slot'){renderSlot();show('s-slot');}
   else if(view.s==='bkf'){renderBKF();show('s-bkf');}
@@ -166,9 +172,11 @@ function resetTo(view,dir){const prev=snap();stack.length=0;cur=null;go(view,fal
 function curScr(){return CUR_ID}
 
 /* ---------- cart core ---------- */
-const inCart=id=>cart.has(id);
-function addCart(id){if(!cart.has(id)){cart.set(id,{on:true});if(LAB&&!labHas(LAB,id))cart.get(id).on=false}}
-function delCart(id){cart.delete(id)}
+const CANON={}; // один анализ лежит в нескольких категориях под разными id — в корзине он один
+const canon=id=>{if(CANON[id])return CANON[id];const n=items[id]?items[id].name:id;const f=DATA.items.find(x=>x.name===n);return CANON[id]=f?f.id:id};
+const inCart=id=>cart.has(canon(id));
+function addCart(id){id=canon(id);if(!cart.has(id)){cart.set(id,{on:true});if(LAB&&!labHas(LAB,id))cart.get(id).on=false}}
+function delCart(id){cart.delete(canon(id))}
 function toggleCart(id){inCart(id)?delCart(id):addCart(id)}
 function refresh(){
   $$('[data-cart]').forEach(b=>{b.outerHTML=b.dataset.k?rowBtn(b.dataset.cart,b.dataset.k):btnHTML(b.dataset.cart,b.dataset.up)});
@@ -183,13 +191,13 @@ function btnHTML(id,up){
     : `<button class="btn" data-cart="${id}"${u}>${ic('basketW',24)}Добавить в корзину</button>`;
 }
 function updateFooters(id){
-  if(typeof bkSel==='function'){bkSel();moSel();}
+  if(typeof bkSel==='function'){bkSel();moSel();chgSel();}
   const n=cart.size;
   $('#f-cart').hidden=!(n>0&&(id==='s-cat'||id==='s-an'||id==='s-ctg')&&$('#dim').hidden);
   $('#f-cart-n').textContent=anW(n);
   $('#f-detail').hidden=id!=='s-detail';
   const c=$('#d-cnt'); c.hidden=!n; c.textContent=n;
-  $('#f-page').hidden=!['s-cart','s-pat','s-co','s-res','s-ok','s-fail','s-bkok'].includes(id);
+  $('#f-page').hidden=!['s-cart','s-pat','s-co','s-res','s-ok','s-fail','s-bkok','s-wait'].includes(id);
   if(!$('#f-page').hidden) renderPageFooter(id);
   if(id==='s-clinic') renderClinicFooter(); else $('#f-clinic').hidden=true;
 }
@@ -201,7 +209,7 @@ function tagsHTML(i){
   if(i.fast) t+=`<span class="tag" style="padding-inline:6px"><span>Натощак</span></span>`;
   return t;
 }
-const priceHTML=(i,lg)=>`<div class="prs"><span class="pr"><i>от</i><b>${fmt(i.price)}</b></span><span class="pr"><i>до</i><b>${fmt(maxPrice(i))}</b></span></div>`;
+const priceHTML=(i,lg)=>`<div class="prs"><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>`; // 439:110840: только «от»
 function cardHTML(i){
   return `<article class="card tap" data-open="${i.id}">
     <div class="ctop"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(i.clinics)}</div><div class="tags">${tagsHTML(i)}</div></div>
@@ -216,9 +224,10 @@ function rowBtn(id,mode){
     ? `<button class="cbtn2${on?' in':''}" data-cart="${id}" data-k="full">${on?ic('check',16):ic('basketW',16)}${on?'В корзине':'В корзину'}</button>`
     : `<button class="cbtn${on?' in':''}" data-cart="${id}" data-k="mini" aria-label="${on?'В корзине':'В корзину'}">${on?ic('check',24):ic('basketW',28)}</button>`;
 }
+const listName=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/\s+,/g,',').trim(); // в списках — короткие названия, как в макетах (без скобок)
 function rowHTML(i,mode,tags){
   return `<article class="srow tap" data-open="${i.id}">
-    <div class="sl"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>${rowBtn(i.id,mode||'mini')}
+    <div class="sl"><div class="cn">${esc(listName(i.name))}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>${rowBtn(i.id,mode||'mini')}
   </article>`;
 }
 function miniAddRow(i){ // «Вместе с этим сдают», «Часто добавляют», «Популярные»
@@ -234,7 +243,7 @@ function search(q,pool){
   const seen=new Set(),res=[];
   (pool||DATA.items).forEach(i=>{
     const key=norm(i.name); if(seen.has(key)) return;
-    const hay=norm(i.name+' '+i.bio+' '+cats[i.cat].title+' '+i.desc);
+    const hay=norm(i.name); // ищем по названию: по описанию и биоматериалу «кровь» находила почти весь каталог (496:26975)
     const ok=toks.every(t=>hay.includes(t.length>=5?t.slice(0,Math.max(4,t.length-2)):t));
     if(ok){seen.add(key);res.push(i);}
   });
@@ -246,7 +255,7 @@ const byName=n=>DATA.items.find(i=>i.name===n);
 
 /* ---------- general search («Запись и анализы») ---------- */
 function gsRow(i){ // без корзины: только переход на детальку
-  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(i.price)}</span></span><span style="color:var(--light)">${SV.chevR}</span></button>`;
+  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(fromPrice(i))}</span></span><span style="color:var(--light)">${SV.chevR}</span></button>`;
 }
 function renderGS(q){
   const inp=$('#q'); if(inp.value!==q) inp.value=q; $('#q-wrap').classList.toggle('has',!!q);
@@ -345,7 +354,7 @@ function renderCtg(keep){
 
 /* ---------- upsell sheet ---------- */
 function cartRecs(ids){ // как в макете 575:72760: популярные, без того, что уже в корзине
-  const r=POP8.filter(i=>!cart.has(i.id)).slice(0,7); return r.length>=5?r:r.concat(related(ids,7-r.length)).slice(0,7);
+  const r=POP8.filter(i=>!inCart(i.id)).slice(0,7); return r.length>=5?r:r.concat(related(ids,7-r.length)).slice(0,7);
 }
 function related(ids,n){
   const have=new Set([...cart.keys(),...ids]); const out=[];
@@ -362,7 +371,7 @@ function openUpsell(id){ // только при добавлении с дета
       <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
       <div class="upill">${SUCCESS}</div>
       <h2>Добавили в корзину</h2>
-      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(i.clinics)}</span></div><span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>
+      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(i.clinics)}</span></div><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>
     </div>
     <div class="csec slist" style="padding-bottom:4px"><div class="sh">Вместе с этим сдают</div><div class="rows3">${related([id],8).map(x=>rowHTML(x,'full')).join('')}</div></div>
   </div>
@@ -386,7 +395,7 @@ function openHours(){
 const CLINIC_BASE=3750;
 function setDetailAdd(id){
   const i=items[id], b=$('#d-add'), inC=inCart(id), n=cart.size;
-  b.innerHTML=`<b>Добавить в корзину</b><span>от ${fmt(i.price)}</span>`;
+  b.innerHTML=`<b>Добавить в корзину</b><span>от ${fmt(fromPrice(i))}</span>`;
   $('#d-row').hidden=inC; $('#d-inc').hidden=!inC;
   $('#d-inc-n').textContent=anW(n);
   const t=$('#d-top-add'); if(t){t.className='big'+(inC?' in':''); t.dataset.act=inC?'cart':'dadd'; t.innerHTML=inC?`${ic('check',24)}В корзине`:'Добавить в корзину';}
@@ -441,7 +450,7 @@ function renderDetail(id){
   $$('#d-map .pp').forEach(el=>{el.textContent=el.dataset.pre+fmt(r10(+el.dataset.base*fac))});
   $$('#b-where [data-clinic-add]').forEach(b=>b.dataset.cartId=id);
   $$('#b-where .lhrs b.hz').forEach(b=>b.textContent=hoursToday());
-  setDetailAdd(id); updWhere(); window.__detailSticky&&window.__detailSticky();
+  wInit(); setDetailAdd(id); updWhere(); wApply(); window.__detailSticky&&window.__detailSticky();
   
 }
 
@@ -467,11 +476,11 @@ const LABS=(function(){
 function labHas(L,id){return L.cov>=1||(L.always&&L.always.has(id))||rnd(L.id+'|'+id)<L.cov}
 function labPrice(L,id){if(L.px){const p=pxOf(L,id);if(p!=null)return p} return L.w?r10(items[id].price*L.f):r10(items[id].price*L.f*(.92+rnd(id+L.id)*.16))}
 /* филиалы из карточек «Где сдать» на детальке: выбор филиала прямо оттуда (ТЗ 2.6) */
-function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRANDS.find(b=>b.k===w.brand)||BRANDS[0],n:w.n,a:w.a,metro:w.metro,mc:w.mc,md:w.md,rate:'4,5',rev:36,cov:w.brand==='gem'?.55:1,f:w.base/CLINIC_BASE,pts:true,hours:['7:30—19:00','8:00—14:00']}}
+function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRANDS.find(b=>b.k===w.brand)||BRANDS[0],n:w.n,a:w.a,metro:w.metro,mc:w.mc,md:w.md,rate:(()=>{try{const t=WRATE[k];return t?String(t[0]).replace('.',','):'4,5'}catch(e){return '4,5'}})(),rev:(()=>{try{const t=WRATE[k];return t?t[1]:36}catch(e){return 36}})(),cov:w.brand==='gem'?.55:1,f:w.base/CLINIC_BASE,pts:true,hours:['7:30—19:30','8:00—14:00']}}
 const PIN_W='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 function updWhere(){ // вариант A: «В корзине» у выбранного филиала, «Сдать здесь» у остальных, пока анализ в корзине
   const id=cur&&cur.id; if(!id) return;
-  document.querySelectorAll('#b-where .cp').forEach(cp=>{if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts')))cp.insertAdjacentHTML('afterend',`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`)}); // 923:65161
+  document.querySelectorAll('#b-where .cp').forEach(cp=>{const wc=cp.closest('.wcard');if(wc&&wc.dataset.nopts)return;if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts')))cp.insertAdjacentHTML('afterend',`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`)}); // 923:65161
   const inC=inCart(id), labW=LAB&&String(LAB.id).startsWith('w');
   document.querySelectorAll('#b-where [data-clinic-add]').forEach(b=>{
     const wid='w'+b.dataset.wk, sel=!!(inC&&LAB&&LAB.id===wid), here=inC&&!sel;
@@ -496,14 +505,14 @@ function updWhere(){ // вариант A: «В корзине» у выбран�
 }
 /* ТЗ 2.6 в виде БШ: «Этот анализ уже добавлен для {филиал}. Заменить на {новый}?» */
 function replaceSheet(id,W,after){
-  const inC=inCart(id), miss=[...cart.keys()].filter(x=>x!==id&&!labHas(W,x));
+  const inC=inCart(id), miss=[...new Set([...cart.keys(),id])].filter(x=>!labHas(W,x));
   const lead=inC?'Этот анализ уже добавлен':`Анализы в корзине (${cart.size}) уже добавлены`;
   window.__rep=()=>{closeSheet();after();toast(`Филиал заменён на ${W.n}`);SC.ev('rep')};
   openSheet(`<div class="sbody"><div class="csec" style="border-radius:0 0 24px 24px;padding-top:0;gap:12px">
     <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Заменить филиал?</div>
     <p class="rpl">${lead} для <b>${esc(LAB.n)}</b>. Заменить на <b>${esc(W.n)}</b>?</p>
-    ${miss.length?`<div class="warn">${SV.alert}<div>${miss.length>1?'Анализы недоступны':'Анализ недоступен'} для сдачи в ${esc(W.n)}:<p>${esc(miss.map(x=>shortName(items[x].name)).join(', '))}</p></div></div>`:''}
+    ${miss.length?`<div class="warn">${SV.alert}<div>${miss.length>1?'Анализы не доступны':'Анализ не доступен'} для сдачи в ${esc(W.n)}:<p>${esc(miss.map(x=>shortName(items[x].name)).join(', '))}</p></div></div>`:''}
   </div></div>
   <div class="sfoot"><button class="big wide" data-act="rep-yes">Да, заменить</button><button class="lnk" data-act="close">Нет</button>${hi()}</div>`);
 }
@@ -518,8 +527,9 @@ const fullCount=ids=>LABS.filter(L=>ids.every(id=>labHas(L,id))).length;
 const checkedIds=()=>[...cart.entries()].filter(([id,v])=>v.on).map(([id])=>id);
 function cartTotals(){
   if(ONE){const id=ONE.id,sum=labPrice(ONE.L,id),blood=0;return {ids:[id],sum,blood,total:sum+blood}}
-  const ids=checkedIds().filter(id=>!LAB||labHas(LAB,id));
-  const sum=ids.reduce((a,id)=>a+(LAB?labPrice(LAB,id):items[id].price),0);
+  const na=typeof chgNA==='function'?chgNA():null;
+  const ids=checkedIds().filter(id=>(!LAB||labHas(LAB,id))&&id!==na);
+  const sum=ids.reduce((a,id)=>a+(LAB?labPrice(LAB,id):fromPrice(items[id])),0);
   const blood=ids.some(id=>isBlood(items[id]))?bloodOf(LAB):0;
   return {ids,sum,blood,total:sum+blood};
 }
@@ -535,25 +545,25 @@ function renderCart(){
     <div class="csec slist"><div class="sh">Популярные анализы</div><div class="rows3">${POP8.slice(0,7).map(i=>rowHTML(i,'full')).join('')}</div></div>`;
     return;
   }
-  const ids=[...cart.keys()], allOn=ids.every(id=>cart.get(id).on||(LAB&&!labHas(LAB,id)));
-  const elig=ids.filter(id=>!LAB||labHas(LAB,id)), onN=elig.filter(id=>cart.get(id).on).length, ckCls=onN&&onN===elig.length?' on':(onN?' mid':'');
+  const na=chgNA(), ids=[...cart.keys()], allOn=ids.every(id=>cart.get(id).on||(LAB&&!labHas(LAB,id))||id===na);
+  const elig=ids.filter(id=>(!LAB||labHas(LAB,id))&&id!==na), onN=elig.filter(id=>cart.get(id).on).length, ckCls=onN&&onN===elig.length?' on':(onN?' mid':'');
   const t=cartTotals(), P=PATIENTS[PATIENT];
   const place=LAB?`<div class="csec"><div class="tapl" data-clplace="${LAB.id}">${labHead(LAB,'<button class="sbtn" data-act="tomap">Изменить</button>')}</div>${isClinic(LAB)?'':`<div class="infobar"><span style="color:var(--ink)">${SV.info}</span>Срок сдачи 14 дней после оплаты</div>`}</div>`
-    :`<button class="csec pickrow" data-act="tomap" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.pin})"></span><span class="tx"><b>Выбрать клинику</b><span>Доступно в ${fullCount(checkedIds().length?checkedIds():ids)} ${plural(fullCount(ids),'клинике','клиниках','клиниках')}</span></span><span>${SV.chevR}</span></button>`;
-  const row=id=>{const i=items[id],v=cart.get(id),miss=LAB&&!labHas(LAB,id);
+    :`<button class="csec pickrow" data-act="tomap" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.pin})"></span><span class="tx"><b>Выбрать клинику</b><span>Доступно в ${fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig)} ${plural(fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig),'клинике','клиниках','клиниках')}</span></span><span>${SV.chevR}</span></button>`;
+  const OT=!LAB||isClinic(LAB)?'<i>от</i>':''; // у обычной клиники цены «от» (3000:41940)
+  const row=id=>{const i=items[id],v=cart.get(id),cityNa=id===na,miss=(LAB&&!labHas(LAB,id))||cityNa;
     return `<div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
-      <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">Нет в этой лаборатории</div>`:`<span class="pr">${LAB?'':'<i>от</i>'}<b>${fmt(LAB?labPrice(LAB,id):i.price)}</b></span>`}<div class="m">Готовность за ${esc(i.days||'1 день')}</div></div>
+      <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">${cityNa?'Недоступен для записи в этом городе':'Нет в этой лаборатории'}</div>`:`<span class="pr">${OT}<b>${fmt(LAB?labPrice(LAB,id):fromPrice(i))}</b></span><div class="m">Готовность за ${esc(i.days||'1 день')}</div>`}</div>
       <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div>`};
-  const missN=LAB?ids.filter(id=>!labHas(LAB,id)).length:0;
+
   // один островок: «Выбрать всё», анализы, забор, итого и баллы (Figma 439:109975)
   b.innerHTML=`${place}
   <div class="csec cbox">
     <div class="ckrow"><button class="lrow" data-act="ckall" style="width:auto"><span class="cb${ckCls}" role="checkbox" aria-checked="${ckCls===' on'?'true':ckCls?'mixed':'false'}"><i>${SV.tick}</i></span><span style="font-size:14px;font-weight:600">Выбрать всё</span></button><button class="sbtn" data-act="clear-cart" ${onN?'':'disabled'}>Очистить</button></div>
-    ${missN?`<div class="warn" style="margin-top:12px">${SV.alert}<div>${missN===1?'Один анализ нельзя сдать':'Не все анализы можно сдать'} в этой лаборатории<p>Сдайте ${anW(ids.length-missN)} здесь или выберите другую лабораторию.</p></div></div>`:''}
     <div class="clist">${ids.map(row).join('')}
-    ${t.blood?`<div class="draw"><div class="n">Взятие крови из вены</div><span class="pr">${LAB?'':'<i>от</i>'}<b>${fmt(bloodOf(LAB))}</b></span></div>`:''}</div>
-    <div class="tot"><span>Итого</span><span class="pr">${LAB?'':'<i>от</i>'}<b style="font-size:18px">${fmt(t.total)}</b></span></div>
-    ${isClinic(LAB)&&bkMode(t.ids.length)==='call'?'':`<div class="ptsrow"><div class="tx"><b>Начислим баллы</b><span>после сдачи в лаборатории-партнёре</span></div><span class="ptp lg">+${fmt0(t.ids.length*PTS_PER)}${SV.coinY}</span></div>`}
+    ${t.blood?`<div class="draw"><div class="n">Взятие крови из вены</div><span class="pr">${OT}<b>${fmt(bloodOf(LAB))}</b></span></div>`:''}</div>
+    <div class="tot"><span>Итого</span><span class="pr">${OT}<b style="font-size:18px">${fmt(t.total)}</b></span></div>
+    ${!LAB||(isClinic(LAB)&&bkMode(t.ids.length)==='call')?'':`<div class="ptsrow"><div class="tx"><b>Начислим баллы</b><span>после сдачи в лаборатории-партнёре</span></div><span class="ptp lg">+${fmt0(t.ids.length*PTS_PER)}${SV.coinY}</span></div>`}
   </div>
   <button class="csec pickrow" data-act="prep" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.prep})"></span><span class="tx"><b>Подготовка к анализам</b><span>Чтобы результаты были точными</span></span><span>${SV.chevR}</span></button>
   <div class="csec slist"><div class="sh" style="font-size:22px;line-height:28px">Часто добавляют к этим анализам</div><div class="rows3">${cartRecs(ids).map(i=>rowHTML(i,'full')).join('')}</div></div>`;
@@ -564,7 +574,7 @@ function renderPageFooter(id){
     if(!cart.size){f.hidden=true;return}
     const t=cartTotals();
     f.innerHTML=isClinic(LAB)&&bkMode(t.ids.length)==='call'?`<div class="callnote">${SV.clock}В клинику можно записаться только по телефону</div><button class="big wide callbtn" data-act="call" ${t.ids.length?'':'disabled'}>${IC_PH}Позвонить</button>${hi()}`
-      :`${t.ids.length?'':`<div class="callnote off">${SV.infoC}Выберите анализы, чтобы перейти к оформлению заказа</div>`}<button class="big wide two" data-act="${LAB?'checkout':'pickfirst'}" ${t.ids.length?'':'disabled'}><span class="t">Перейти к оформлению</span>${CHEVW}</button>${hi()}`;
+      :`${t.ids.length?(LAB&&[...cart.keys()].some(id=>!labHas(LAB,id))?`<div class="callnote warnn">${SV.infoC}Не все анализы можно сдать в этой лаборатории</div>`:''):`<div class="callnote off">${SV.infoC}Выберите анализы, чтобы перейти к оформлению заказа</div>`}<button class="big wide two" data-act="${LAB?'checkout':'pickfirst'}" ${t.ids.length?'':'disabled'}><span class="t">Перейти к оформлению</span>${CHEVW}</button>${hi()}`;
   } else if(id==='s-pat'){
     f.innerHTML=`<button class="big wide two" data-act="patnext"><span class="t">Продолжить</span>${CHEVW}</button>${hi()}`;
   } else if(id==='s-co'){
@@ -578,6 +588,8 @@ function renderPageFooter(id){
     f.innerHTML=`<button class="big wide" data-act="home">Хорошо</button>${hi()}`;
   } else if(id==='s-bkok'){
     f.innerHTML=`<button class="big wide" data-act="home">Хорошо</button><button class="lnk" data-act="bk-orders">Перейти в “Мои записи”</button>${hi()}`;
+  } else if(id==='s-wait'){
+    f.innerHTML=`<button class="big wide" data-act="wait-ok">Хорошо</button>${hi()}`;
   } else if(id==='s-fail'){
     f.innerHTML=`<button class="big wide" data-act="retry">Попробовать ещё раз</button><button class="lnk" data-act="closefail">Закрыть</button>${hi()}`;
   }
@@ -641,11 +653,11 @@ const ptsOff=total=>BALANCE>=PTS_FIX&&total>PTS_FIX?PTS_FIX:0;
 function renderCO(){
   const t=cartTotals();
   const pm=[
-    ['card','Банковская карта',`<svg width="34" height="26" viewBox="0 0 34 26"><rect x="1" y="2" width="28" height="19" rx="3" fill="#D7D9DE"/><rect x="1" y="6" width="28" height="3.5" fill="#B5B9C2"/><rect x="4" y="13" width="9" height="3" rx="1" fill="#fff"/><circle cx="27" cy="20" r="6" fill="#6ABF68"/><path d="M27 17v6M24 20h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`],
-    ['foreign','Карта банка другой страны',`<svg width="34" height="26" viewBox="0 0 34 26"><rect x="1" y="2" width="28" height="19" rx="3" fill="#D7D9DE"/><rect x="1" y="6" width="28" height="3.5" fill="#B5B9C2"/><rect x="4" y="13" width="9" height="3" rx="1" fill="#fff"/><circle cx="27" cy="20" r="6" fill="#4F9FE8"/><path d="M21.5 20h11M27 14.5c2 2 2 9 0 11M27 14.5c-2 2-2 9 0 11" stroke="#fff" stroke-width="1.1" fill="none"/></svg>`]];
+    ['card','Банковской картой',`<svg width="34" height="26" viewBox="0 0 34 26"><rect x="1" y="2" width="28" height="19" rx="3" fill="#D7D9DE"/><rect x="1" y="6" width="28" height="3.5" fill="#B5B9C2"/><rect x="4" y="13" width="9" height="3" rx="1" fill="#fff"/><circle cx="27" cy="20" r="6" fill="#6ABF68"/><path d="M27 17v6M24 20h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`],
+    ['sbp','Оплата СБП',`<svg width="34" height="26" viewBox="0 0 34 26"><path d="M3 4.5 7.6 13v5.2L3 22Z" fill="#5B57A2"/><path d="m11.6 9.4 4.3-2.6 8.8-.1-13.1 8Z" fill="#D90751"/><path d="M11.6 8.9v9.6L7.6 13Z" fill="#FAB718"/><path d="M24.7 6.7 15.9 12 11.6 9.4 3 4.5Z" fill="#ED6F26"/><path d="M11.6 18.5V13.6l-4-2.5 8.3 5Z" fill="#63B22F"/><path d="m15.9 16.2 8.8 5.4H11.6l-8.6-.1Z" fill="#1487C9"/><path d="M11.6 21.6v-3.1l4.3-2.3 8.8 5.4Z" fill="#017F36"/></svg>`]];
   $('#co-body').innerHTML=`
   <div class="csec"><button class="ttl${PAY.brkOpen?' open':''}" data-act="brk"><span>Итого</span><span class="v">${fmt(t.total-(PAY.usePts?ptsOff(t.total):0))}${SV.chevUp}</span></button>
-    ${PAY.brkOpen?`<div class="brk">${t.ids.map(id=>`<div><span>${esc(shortName(items[id].name))}</span><b>${fmt(labPrice(curLab(),id))}</b></div>`).join('')}${t.blood?`<div><span>Взятие крови из вены</span><b>${fmt(t.blood)}</b></div>`:''}${PAY.usePts&&ptsOff(t.total)?`<div class="ptsl"><span>Оплата баллами</span><b>−${fmt(ptsOff(t.total))}</b></div>`:''}</div>`:''}
+    ${PAY.brkOpen?`<div class="brk">${t.ids.map(id=>`<div${CHG.priceAck&&CHG.price&&CHG.price.id===id?' class="chg"':''}><span>${esc(shortName(items[id].name))}</span><b>${fmt(labPrice(curLab(),id))}</b></div>`).join('')}${t.blood?`<div><span>Взятие крови из вены</span><b>${fmt(t.blood)}</b></div>`:''}${PAY.usePts&&ptsOff(t.total)?`<div class="ptsl"><span>Оплата баллами</span><b>−${fmt(ptsOff(t.total))}</b></div>`:''}</div>`:''}
   </div>
   <div class="csec"><div class="sh" style="font-size:22px;line-height:28px">Способы оплаты</div>
     <div>${pm.map(([k,n,svg])=>`<button class="pay" data-pm="${k}"><span class="pi">${svg}</span><span class="pn">${n}</span><span class="radio${PAY.method===k?' on':''}"></span></button>`).join('')}</div>
@@ -654,11 +666,13 @@ function renderCO(){
 }
 let PAID=null;
 function pay(){
+  if(CHG.pay==='price'&&!CHG.priceAck){chgPaySheet();SC.ev('chg-pay');return} // 3652:46358
   const t=cartTotals(); const total=t.total-(PAY.usePts?ptsOff(t.total):0);
   $('#loader').hidden=false;
   setTimeout(()=>{
     $('#loader').hidden=true;
-    if(PAY.method==='foreign'){const fp=PAY.usePts?ptsOff(cartTotals().total):0,b=$('#fail-pts');b.hidden=!fp;if(fp)b.innerHTML=`${SV.coinY}<span>Вернули ${fp} ${plural(fp,'балл','балла','баллов')} за эту запись</span>`;go({s:'fail'});return} // 439:112254
+    if(CHG.pay==='wait'){go({s:'wait'});return} // 3579:45604
+    if(CHG.pay==='fail'){const fp=PAY.usePts?ptsOff(cartTotals().total):0,b=$('#fail-pts');b.hidden=!fp;if(fp)b.innerHTML=`${SV.coinY}<span>Вернули ${fp} ${plural(fp,'балл','балла','баллов')} за эту запись</span>`;go({s:'fail'});return} // 439:112254
     const d=new Date(); d.setDate(d.getDate()+14);
     PAID={lab:curLab(),total,ids:t.ids.slice(),until:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),untilD:d,pts:PAY.usePts?ptsOff(t.total):0};
     PAID.order=addOrder(PAID); // заказ сразу в «Моих записях» со статусом «Оформляем заказ»
@@ -683,13 +697,13 @@ function renderOK(){
   const L=P.lab;
   $('#ok-body').innerHTML=`<div class="okbox"><div style="width:171px;height:120px;display:flex;align-items:center;justify-content:center">${SUCCESS}</div><h1>Заказ оплачен<br>${fmt(P.total)}</h1><div class="s">Вам будет начислено ${SV.coinY} ${fmt0(P.ids.length*PTS_PER)}</div></div>
   <div style="display:flex;flex-direction:column;gap:8px">
-  <button class="csec pickrow" data-act="prep-paid" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.prep})"></span><span class="tx"><b>Подготовка к анализам</b><span>Чтобы результаты были точными</span></span><span>${SV.chevR}</span></button>
   <div class="csec" style="gap:24px">
     <div class="irow">${SV.cal}<div class="tx"><b>Сдать анализы нужно до ${P.until}</b><span class="k">Заказ действителен 14 дней</span></div></div>
     <div class="irow">${SV.pinO}<div class="tx"><b>${esc(L.n)}</b><span>${esc(L.a)}</span><span class="mt"><u style="background:${L.mc}"></u>${esc(L.metro)}, ${L.md}</span></div></div>
     <div class="irow">${SV.clock}<div class="tx"><b>Часы приёма биоматериала</b><span class="k">С понедельника по пятницу</span><span>${L.hours[0]}</span><span class="k">С субботы по воскресенье</span><span>${L.hours[1]}</span></div></div>
     <div class="pass"><span style="display:flex;gap:8px;align-items:center">${SV.infoC}Не забудьте взять с собой паспорт</span><span class="im" style="background-image:url(${ASSET.passport})"></span></div>
   </div>
+  <button class="csec pickrow" data-act="prep-paid" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.prep})"></span><span class="tx"><b>Подготовка к анализам</b><span>Чтобы результаты были точными</span></span><span>${SV.chevR}</span></button>
   </div>`;
 }
 
@@ -738,7 +752,7 @@ function applyView(){world.style.transform=`translate(${MV.x}px,${MV.y}px) scale
 const mapIds=()=>{const ids=checkedIds(); return ids.length?ids:[...cart.keys()]};
 function filtered(){
   const ids=mapIds();
-  return LABS.filter(L=>(!MV.brands.size||MV.brands.has(L.brand.k))&&(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0);
+  return LABS.filter(L=>(!MV.brands.size||MV.brands.has(L.brand.k))&&(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0&&geoOk(MV,[L.metro],L.dist));
 }
 const toScr=(L)=>[MV.x+L.x*MV.s, MV.y+L.y*MV.s];
 function inView(L){const [sx,sy]=toScr(L);return sx>-10&&sx<vpW()+10&&sy>HDR-10&&sy<visibleH()+10}
@@ -770,7 +784,7 @@ const lcardHTML=(L,ids,dist)=>{const r=labFor(L,ids);
     <div class="lab"><div class="logo" style="background-image:url(${LOGO[L.brand.k]})"><span class="of">${IC.official||''}</span></div><div class="tx"><b>${esc(L.n)}</b><span class="ad">${esc(L.a)}</span><span class="mt"><u style="background:${L.mc}"></u>${esc(L.metro)}, ${L.md}</span>${dist?`<span class="mt" style="color:var(--brand-ink)">${SV.place}${dist}</span>`:''}</div></div>
     <span class="lhrs2">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span>
     <div class="pr2"><b>${fmt(r.p)}</b>${r.full?'':`<span class="mcnt p">за ${r.k} из ${r.N}${SV.flask('var(--warn-fg)')}</span>`}</div>
-    <div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>
+    ${L.pts&&!isClinic(L)?`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`:''}
     ${r.full?'':`<span class="misst">${SV.alert}Нет: ${esc(r.miss.slice(0,2).map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}${r.miss.length>2?` и ещё ${r.miss.length-2}`:''}</span>`}
   </button>`};
 function sortedLabs(list,ids){
@@ -791,9 +805,10 @@ function chipsHTML(){
   const pl=MV.place&&!MV.place.me?MV.place.n:'Где';
   const okI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="#F3AA00" stroke-width="1.5"/><path d="m5.4 8.1 1.8 1.8 3.4-3.6" stroke="#F3AA00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // чипсы-фильтры (Figma 518:32466): выбранный — жёлтая обводка и крестик сброса
-  const X=k=>`<span class="fx" data-act="${k}" role="button" aria-label="Сбросить фильтр">${FX}</span>`;
+  const X=k=>`<span class="fx" aria-hidden="true">${FX}</span>`;
   const plOn=MV.place&&!MV.place.me, brOn=MV.brands.size>0;
-  return `<button data-act="f-pts" class="${MV.pts?'on':''}" aria-pressed="${MV.pts}">${SV.coin}Оплата баллами${MV.pts?X('f-pts'):''}</button><button data-act="f-full" class="${MV.full?'on':''}" aria-pressed="${MV.full}">${okI}Всё в наличии${MV.full?X('f-full'):''}</button><button data-act="f-place" class="${plOn?'on':''}">${SV.pin}${esc(pl.length>18?pl.slice(0,17)+'…':pl)}${plOn?X('f-place-x'):SV.chevD}</button>`;
+  const gn=geoN(MV);
+  return `<button data-act="f-pts" class="${MV.pts?'on':''}" aria-pressed="${MV.pts}">${SV.coin}Оплата баллами${MV.pts?X('f-pts-x'):''}</button><button data-act="f-full" class="${MV.full?'on':''}" aria-pressed="${MV.full}">${okI}Всё в наличии${MV.full?X('f-full-x'):''}</button><button data-act="f-geo" class="${gn?'on':''}" aria-pressed="${!!gn}">${SV.pin}Где${gn?`<span class="gbadge">${gn}</span>`:''}${SV.chevD}</button>`;
 }
 function renderMSheet(){
   const s=$('#m-sheet'), ids=mapIds();
@@ -803,8 +818,8 @@ function renderMSheet(){
     s.style.height='auto';
     s.innerHTML=`<div class="chev-ctl" data-act="mclose" style="color:var(--ink)">${SV.grabDown}</div><div class="mcardwrap">
       <div class="tapl" data-clplace="${L.id}" role="button" tabindex="0" aria-label="Открыть страницу лаборатории">${labHead(L)}</div>
-      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><div class="pr2"><b>${fmt(r.p)}</b><span class="mcnt${r.full?'':' p'}">за ${r.full?r.N:`${r.k} из ${r.N}`}${SV.flask(r.full?'var(--light)':'var(--warn-fg)')}</span></div>
-      ${r.full?'':`<div class="warn">${SV.alert}<div>${r.miss.length>1?'Анализы недоступны для сдачи:':'Анализ недоступен для сдачи:'}<p>${esc(r.miss.map(id=>shortName(items[id].name)).join(', '))}</p></div></div>`}</div>
+      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><span class="lhrs2" data-act="hours">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span><div class="pr2"><b>${fmt(r.p)}</b><span class="mcnt${r.full?'':' p'}">за ${r.full?r.N:`${r.k} из ${r.N}`}${SV.flask(r.full?'var(--light)':'var(--warn-fg)')}</span></div>
+      ${r.full?'':`<div class="warn">${SV.alert}<div>${r.miss.length>1?'Анализы недоступны для сдачи:':'Анализ недоступен для сдачи:'}<p>${esc(r.miss.map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}</p></div></div>`}</div>
       <button class="big" data-act="mpick">Выбрать</button></div>${hi()}`;
     $('#m-ctrls').style.bottom=(s.offsetHeight+12)+'px'; $('#m-toggle').hidden=true;
     return;
@@ -815,6 +830,7 @@ function renderMSheet(){
     <div class="mtop"><div class="qf" id="m-qf">${chipsHTML()}</div></div>
     ${MV.searching?`<div class="mlist" id="m-sugg" style="background:var(--base)"></div>`:(MV.sheet==='peek'?'':`<div class="mlist" id="m-list"></div>`)}`;
   if(MV.searching) renderSugg(); else renderMList();
+  if(MV.qfFocus){qfShow('#m-qf',MV.qfFocus); MV.qfFocus=null;}
   const ctl=$('#m-ctrls'); ctl.style.bottom=(H+12)+'px'; ctl.hidden=MV.sheet==='full';
   const tg=$('#m-toggle'); tg.hidden=true; tg.style.bottom=(MV.sheet==='full'?28:H+16)+'px';
   tg.innerHTML=MV.sheet==='full'?`${SV.place}Карта`:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01"/></svg>Списком`;
@@ -822,6 +838,7 @@ function renderMSheet(){
 }
 function setSheet(st){MV.sheet=st;MV.card=false;renderMSheet();renderMarkers();}
 function renderMap(fresh){
+  if(fresh&&MV.keep){fresh=false;MV.keep=false;} // вернулись с «Где»: список остаётся как был (1725:79486)
   if(fresh){
     MV.card=false;MV.searching=false;
     if(!MV.inited){MV.inited=true;MV.sel=LAB?LAB.id:null;MV.s=LAB?0.9:0.55;}
@@ -943,7 +960,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){
       if(!LAB){setLab();refresh();SC.ev('here');return}
       replaceSheet(id,W,()=>{setLab();refresh()});return}
-    const add=()=>{setLab();addCart(id);cart.get(id).on=true;refresh();openUpsell(id)};
+    const add=()=>{setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id)};
     if(LAB&&LAB.id!==W.id&&cart.size) replaceSheet(id,W,add); else add();
     return}
   if(d.rm){delCart(d.rm);renderCart();updateFooters('s-cart');toast('Убрали из корзины');return}
@@ -958,7 +975,7 @@ $('#ph').addEventListener('click',e=>{
   if(d.q){cur.q=d.q;renderGS(d.q);return}
   if(d.jump){window.__chipLock&&window.__chipLock();t.parentNode.scrollTo({left:t.offsetLeft-16,behavior:'smooth'});$$('#d-chips .chip').forEach(c=>c.classList.toggle('on',c===t));$('#'+d.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   const a=d.act;
-  if(a&&bkAct(a,t)) return;
+  if(a&&(bkAct(a,t)||chgAct(a)||rxAct(a))) return;
   switch(a){
     case 'back': if(curScr()==='s-res'){resetTo({s:'ok'});break} back(); break;
     case 'resok': if(PAID){PAID.res=true;if(PAID.order)PAID.order.consent=true} resetTo({s:'ok'}); break;
@@ -984,9 +1001,9 @@ $('#ph').addEventListener('click',e=>{
     case 'patient': openPatient(); break;
     case 'prep': openPrep(); break;
     case 'prep-paid': openPrep(PAID?PAID.ids:[]); break;
-    case 'ckall': {const ids=[...cart.keys()].filter(id=>!LAB||labHas(LAB,id));const all=ids.every(id=>cart.get(id).on);ids.forEach(id=>cart.get(id).on=!all);renderCart();updateFooters('s-cart');break;}
+    case 'ckall': {const na=chgNA(),ids=[...cart.keys()].filter(id=>(!LAB||labHas(LAB,id))&&id!==na);const all=ids.every(id=>cart.get(id).on);ids.forEach(id=>cart.get(id).on=!all);renderCart();updateFooters('s-cart');break;}
     case 'clear-cart': dialog('Очистить корзину?','Уберём все анализы и выбранную лабораторию.',[['Очистить',()=>{cart.clear();LAB=null;renderCart();updateFooters('s-cart');toast('Корзина очищена')}],['Отмена',()=>{}]]); break;
-    case 'checkout': if(!cartTotals().ids.length){toast('Отметьте анализы');break} if(isClinic(LAB)){bkStart(LAB,cartTotals().ids);break} PF=null; go({s:'pat'}); break;
+    case 'checkout': if(!cartTotals().ids.length){toast('Отметьте анализы');break} if(chgNA()&&!CHG.ack){chgCartSheet();SC.ev('chg-sheet');break} if(isClinic(LAB)){bkStart(LAB,cartTotals().ids);break} PF=null; go({s:'pat'}); break;
     case 'call': callClinic(LAB); break;
     case 'call-yes': callYes(); SC.ev('call-yes'); break; // 923:57415
     case 'call-no': closeSheet(); SC.ev('call-ans'); break; // 855:52271: «Нет» и «Не дозвонились» — остаёмся в корзине
@@ -1000,7 +1017,7 @@ $('#ph').addEventListener('click',e=>{
     case 'pts': PAY.usePts=!PAY.usePts; renderCO(); renderPageFooter('s-co'); break;
     case 'pay': if(!PAY.consent){toast('Нужно согласие на обработку данных');break} pay(); break;
     case 'retry': back(); break;
-    case 'closefail': stack.pop(); back(); break;
+    case 'closefail': while(stack.length>1&&stack[stack.length-1].s!=='cart') stack.pop(); stack.length>1?back():resetTo({s:'cart'}); break; // «Закрыть» — в корзину
     case 'support': e.preventDefault(); toast('Откроем чат поддержки'); break;
     case 'records': MO.tab='rec'; resetTo({s:'orders'},1); break;
     case 'home': resetTo({s:'home'},-1); break;
@@ -1020,18 +1037,35 @@ $('#ph').addEventListener('click',e=>{
     case 'f-place-x': MV.place=null; MV.q=''; MV.searching=false; renderMSheet(); renderMarkers(); break;
     case 'f-brand-x': MV.brands.clear(); renderMSheet(); renderMarkers(); break;
     case 'wf': {const on=t.classList.toggle('on'); t.setAttribute('aria-pressed',String(on)); const x=t.querySelector('.fx'); if(on&&!x) t.insertAdjacentHTML('beforeend',`<span class="fx">${FX}</span>`); else if(!on&&x) x.remove(); break;}
-    case 'f-pts': MV.pts=!MV.pts; renderMSheet(); renderMarkers(); break;
-    case 'f-full': MV.full=!MV.full; renderMSheet(); renderMarkers(); break;
+    case 'f-pts': MV.qfFocus='f-pts'; MV.pts=!MV.pts; renderMSheet(); renderMarkers(); break; // всё тело чипса: включает и выключает
+    case 'f-pts-x': MV.qfFocus='f-pts'; MV.pts=false; renderMSheet(); renderMarkers(); break;
+    case 'f-full': MV.qfFocus='f-full'; MV.full=!MV.full; renderMSheet(); renderMarkers(); break;
+    case 'f-full-x': MV.qfFocus='f-full'; MV.full=false; renderMSheet(); renderMarkers(); break;
+    case 'f-geo': openGeo('map'); break;
+    case 'f-geo-x': MV.metro.clear(); MV.dist.clear(); renderMSheet(); renderMarkers(); break;
+    case 'd-pts': DF.pts=!DF.pts; wApply('d-pts'); break;
+    case 'd-pts-x': DF.pts=false; wApply('d-pts'); break;
+    case 'd-full': DF.full=!DF.full; wApply('d-full'); break;
+    case 'd-full-x': DF.full=false; wApply('d-full'); break;
+    case 'd-geo': openGeo('detail'); break;
+    case 'd-geo-x': DF.metro.clear(); DF.dist.clear(); wApply('d-geo'); break;
+    case 'd-reset': DF.pts=false; DF.full=false; DF.metro.clear(); DF.dist.clear(); wApply(); break;
+    case 'geo-x': back(); break;
+    case 'geo-reset': GEO.metro.clear(); GEO.dist.clear(); GEO.q=''; renderGeo(); break;
+    case 'geo-show': applyGeo(); back(); break;
     case 'mpick': {
       const L=LABS.find(x=>x.id===MV.sel), r=labFor(L,mapIds());
       const done=()=>{LAB=L; [...cart.keys()].forEach(id=>{if(!labHas(L,id))cart.get(id).on=false;}); back(); toast(`Выбрали ${L.n}`); SC.ev('labpick')};
       done(); // CJM: «Выбрать» ведёт в корзину и для неполного филиала
       break;}
     case 'soon': toast('В этом прототипе раздел не подключён'); break;
-    case 'sort': toast('Сортировка: сначала популярные'); break;
+    case 'sort': sortSheet(); break;
     case 'pdf': toast('Подготовим PDF и откроем «Поделиться»'); break;
     case 'coininfo': toast(`Начислим ${PTS_PER} баллов за каждый анализ после сдачи`); break;
     default: if(a&&a.startsWith('cat:')) go({s:'ctg',c:a.slice(4)});
+      else if(a&&a.startsWith('d-sort:')){DF.sort=a.slice(7); closeSheet(); wApply(); const w=$('#b-where'),s=$('#s-detail'); if(w&&s) s.scrollTo({top:w.offsetTop-150,behavior:'smooth'});}
+      else if(a&&a.startsWith('geo-tab:')){const k=a.slice(8); if(k==='map'){applyGeo(); back(); if(!inCart(cur.id))addCart(cur.id); refresh(); go({s:'map'});} else {GEO.tab=k; GEO.q=''; renderGeo();}}
+      else if(a&&a.startsWith('geo-t:')){const [,tp,n]=a.split(':'); const S=tp==='m'?GEO.metro:GEO.dist, v=decodeURIComponent(n); S.has(v)?S.delete(v):S.add(v); renderGeo();}
   }
 });
 $('#dim').addEventListener('click',e=>{if(e.target.id==='dim') closeSheet()});
@@ -1059,12 +1093,117 @@ window.addEventListener('resize',()=>{if(curScr()==='s-map'){renderMSheet();appl
     if(Date.now()<lock) return;
     const lim=hb+c.offsetHeight+40; let on='b-prep';
     ['b-prep','b-ind','b-where'].forEach(id=>{const e=$('#'+id); if(e&&e.getBoundingClientRect().top-s.getBoundingClientRect().top<=lim) on=id});
-    if(stuck) c.querySelectorAll('.chip').forEach(x=>{const was=x.classList.contains('on');x.classList.toggle('on',x.dataset.jump===on);if(!was&&x.dataset.jump===on){c.querySelector('.in').scrollTo({left:x.offsetLeft-16,behavior:'smooth'})}});
+    if(!stuck){on='b-prep'; const inr=c.querySelector('.in'); if(inr&&inr.scrollLeft) inr.scrollLeft=0;} // наверху активна «Подготовка» (439:110840)
+    c.querySelectorAll('.chip').forEach(x=>{const was=x.classList.contains('on');x.classList.toggle('on',x.dataset.jump===on);if(!was&&x.dataset.jump===on){c.querySelector('.in').scrollTo({left:x.offsetLeft-16,behavior:'smooth'})}});
   }
   s.addEventListener('scroll',upd,{passive:true});
   window.__detailSticky=()=>{s.classList.remove('stuck');requestAnimationFrame(upd)};
   window.__chipLock=()=>{lock=Date.now()+700};
 })();
+
+
+/* =================== ФИЛЬТРЫ И СОРТИРОВКА «ГДЕ СДАТЬ» (Figma 1703:77584 «Работа фильтров») =================== */
+const OKI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="#F3AA00" stroke-width="1.5"/><path d="m5.4 8.1 1.8 1.8 3.4-3.6" stroke="#F3AA00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WGEO=[ // районы и метро карточек «Где сдать» (по WLABS)
+ {d:'Московский',m:['Парк Победы']},{d:'Приморский',m:['Беговая']},{d:'Центральный',m:['Маяковская','Площадь Восстания','Владимирская']},
+ {d:'Кировский',m:['Ленинский проспект']},{d:'Невский',m:['Проспект Большевиков']},{d:'Выборгский',m:['Проспект Просвещения']},
+ {d:'Василеостровский',m:['Василеостровская']},{d:'Петроградский',m:['Петроградская']},{d:'Центральный',m:['Обводный канал','Лиговский проспект']},
+ {d:'Московский',m:['Московская','Парк Победы']}];
+const MCOL={'Парк Победы':'#0078C9','Беговая':'#009A49','Маяковская':'#009A49','Площадь Восстания':'#D6083B','Владимирская':'#D6083B','Ленинский проспект':'#D6083B','Проспект Большевиков':'#EA7125','Проспект Просвещения':'#0078C9','Василеостровская':'#009A49','Петроградская':'#0078C9','Обводный канал':'#702785','Лиговский проспект':'#EA7125','Московская':'#0078C9'};
+PLACES.filter(p=>p.t==='metro').forEach(p=>MCOL[p.n]=p.c);
+const WRATE=[null,null,[4.5,36],[4.8,112],[4.2,18],[4.6,74],[4.9,203],null,[4.3,51],[4.8,101]]; // Рэмси — как в детальке 620:22245 // рейтинг и отзывы, чтобы сортировка была видна
+const WNOPTS=new Set([8]); // без оплаты баллами — чтобы фильтр «Оплата баллами» что-то убирал
+LABS.forEach(L=>{L.dist=L.x<750?(L.y<850?'Приморский':'Петроградский'):(L.y<850?'Выборгский':'Калининский')});
+const DF={pts:false,full:false,metro:new Set(),dist:new Set(),sort:'pop'};
+MV.metro=new Set(); MV.dist=new Set();
+const GEO={ctx:'detail',tab:'metro',q:'',metro:new Set(),dist:new Set()};
+const SORTS=[['pop','Популярные'],['price','По цене']];
+const WFREE=new Set(); // бесплатных (ОМС) карточек в выборке нет; правило «бесплатные в конце» заложено
+const geoN=F=>F.metro.size+F.dist.size;
+const geoOk=(F,metros,dist)=>!geoN(F)||metros.some(m=>F.metro.has(m))||F.dist.has(dist);
+const plRev=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'отзыв':a>=2&&a<=4&&(b<12||b>14)?'отзыва':'отзывов')};
+const mParse=s=>/км/.test(s)?parseFloat(s.replace(',','.'))*1000:parseInt(s);
+const WCH={};
+function qfShow(sel,act){const go=()=>{const row=$(sel), f=row&&row.querySelector(`[data-act="${act}"]`); if(!f||!row.clientWidth) return false;
+  const l=f.offsetLeft-row.offsetLeft, r=l+f.offsetWidth+16; if(r>row.scrollLeft+row.clientWidth) row.scrollLeft=r-row.clientWidth; else if(l-16<row.scrollLeft) row.scrollLeft=Math.max(0,l-16); return true};
+  go(); setTimeout(go,60); setTimeout(go,480);}
+function wCards(){return $$('#b-where [data-wcl]').map(h=>h.parentElement).filter(Boolean)}
+function wInit(){
+  const cards=wCards(); if(!cards.length) return;
+  cards.forEach(c=>{const k=+c.querySelector('[data-wcl]').dataset.wcl; c.classList.add('wcard'); c.dataset.k=k; c.dataset.o=k; if(WNOPTS.has(k)) c.dataset.nopts=1;
+    const rt=WRATE[k]; if(rt){const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT); let n; while((n=tw.nextNode())){const v=n.nodeValue.trim(); if(v==='4,5') n.nodeValue=String(rt[0]).replace('.',','); else if(/^\d+ отзыв/.test(v)) n.nodeValue=plRev(rt[1]);}}});
+  const box=cards[0].parentElement; box.classList.add('wbox');
+  const s=$('#b-where [data-act=sort]'); if(!s) return;
+  const row=s.parentElement; row.id='w-qf'; row.classList.add('wqf');
+  if(!WCH.st){const chips=[...row.querySelectorAll('.wfc')], pc=chips.find(x=>/Оплата/.test(x.textContent)), gc=chips.find(x=>/Район/.test(x.textContent));
+    WCH.st=(pc.getAttribute('style')||'').replace(/background-color:[^;]*;?/,'');
+    const lb=[...pc.querySelectorAll('div')].find(d=>d.children.length===0&&/Оплата/.test(d.textContent)); WCH.lb=lb?lb.getAttribute('style'):'';
+    WCH.coin=pc.firstElementChild.outerHTML; WCH.pin=gc?gc.firstElementChild.outerHTML:SV.pin;}
+}
+function wChipsHTML(){
+  const X=`<span class="fx" aria-hidden="true">${FX}</span>`;
+  // без шеврона — переключатель (вкл: крестик); с шевроном — открывает экран «Где», активный с числом мест
+  const c=(act,on,icon,label,geo,badge)=>`<div style="${WCH.st}" class="wfc${on?' on':''}" data-act="${act}" role="button" aria-pressed="${on}">${icon}<div style="${WCH.lb}">${label}</div>${geo?(badge||'')+SV.chevD:(on?X:'')}</div>`;
+  const n=geoN(DF);
+  return c('d-pts',DF.pts,WCH.coin,'Оплата баллами')+c('d-full',DF.full,OKI,'Всё в наличии')+c('d-geo',n>0,WCH.pin,'Где',true,n?`<span class="gbadge">${n}</span>`:'');
+}
+function wMeta(c,ids,id){const k=+c.dataset.k, W=wlab(k), g=WGEO[k];
+  return {c,k,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(W,x)))&&geoOk(DF,g.m,g.d),p:id?labPrice(W,id):0,rt:WRATE[k]?WRATE[k][0]:0,rv:WRATE[k]?WRATE[k][1]:0,dm:mParse(WLABS[k].md),o:+c.dataset.o}}
+function wApply(focus){ if(!focus&&DF.focus){focus=DF.focus;} DF.focus=null;
+  const row=$('#w-qf'); if(row&&WCH.st){const s=row.querySelector('[data-act=sort]'), sl=row.scrollLeft; row.innerHTML=''; row.append(s); row.insertAdjacentHTML('beforeend',wChipsHTML()); row.scrollLeft=sl;
+    if(focus) qfShow('#w-qf',focus);}
+  const cards=wCards(); if(!cards.length) return; const box=cards[0].parentElement;
+  const id=cur&&cur.id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
+  // ТЗ 2.5: «Популярные» — по одному самому популярному филиалу каждой интегрированной сети (по цене), затем остальные интегрированные (по цене),
+  // затем платные обычные клиники (по цене «от»), бесплатные в конце. «По цене» — платные по возрастанию, затем бесплатные.
+  const metas=cards.map(c=>wMeta(c,ids,id));
+  metas.forEach(m=>{const br=WLABS[m.k].brand; m.free=WFREE.has(m.k); m.integ=br!=='rem'; m.br=br;});
+  const top=new Map(); metas.filter(m=>m.integ&&!m.free).forEach(m=>{const t=top.get(m.br); if(!t||m.rv>t.rv||(m.rv===t.rv&&m.p<t.p)) top.set(m.br,m)});
+  const grp=m=>m.free?3:!m.integ?2:([...top.values()].includes(m)?0:1);
+  const S={pop:(a,b)=>grp(a)-grp(b)||a.p-b.p||a.o-b.o, price:(a,b)=>(a.free-b.free)||a.p-b.p||a.o-b.o};
+  const arr=metas.sort(S[DF.sort]||S.pop);
+  const after=cards[cards.length-1].nextSibling; // карточки подряд, в порядке сортировки, на прежнем месте
+  arr.forEach(o=>{box.insertBefore(o.c,after); o.c.classList.toggle('woff',!o.ok)});
+  let em=box.querySelector('.wempty'); const any=arr.some(o=>o.ok);
+  if(!any&&!em){box.insertAdjacentHTML('afterbegin',`<div class="wempty"><b>Нет лабораторий по выбранным фильтрам</b><span>Измените район или метро, или сбросьте фильтры.</span><button class="big wide" data-act="d-reset">Сбросить фильтры</button></div>`)} else if(any&&em) em.remove();
+}
+function sortSheet(){
+  openSheet(`<div class="sbody"><div class="csec" style="border-radius:0 0 24px 24px;padding-top:0;gap:0">
+    <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="sh" style="font-size:22px;line-height:28px;padding-bottom:8px">Сортировка</div>
+    ${SORTS.map(([k,n])=>`<button class="sortrow" data-act="d-sort:${k}" role="radio" aria-checked="${DF.sort===k}"><span class="rdo${DF.sort===k?' on':''}"></span><span>${n}</span></button>`).join('')}
+  </div></div><div class="sfoot" style="padding-top:0">${hi()}</div>`);
+}
+function openGeo(ctx){
+  GEO.ctx=ctx; if(ctx==='map') MV.keep=true; const F=ctx==='detail'?DF:MV; GEO.metro=new Set(F.metro); GEO.dist=new Set(F.dist); GEO.q='';
+  GEO.tab=F.dist.size&&!F.metro.size?'dist':'metro'; go({s:'geo'});
+}
+function applyGeo(){const F=GEO.ctx==='detail'?DF:MV; if(F===MV){MV.qfFocus='f-geo';MV.keep=true;} else DF.focus='d-geo'; F.metro=new Set(GEO.metro); F.dist=new Set(GEO.dist);}
+function geoData(){
+  let pool;
+  if(GEO.ctx==='detail'){const id=stack.length&&stack[stack.length-1].id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
+    pool=WGEO.map((g,k)=>({m:g.m,d:g.d,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(wlab(k),x)))})).filter(o=>o.ok);}
+  else {const ids=mapIds(); pool=LABS.filter(L=>(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0).map(L=>({m:[L.metro],d:L.dist}));}
+  const mc=new Map(), dc=new Map();
+  pool.forEach(o=>{o.m.forEach(m=>mc.set(m,(mc.get(m)||0)+1)); dc.set(o.d,(dc.get(o.d)||0)+1)});
+  GEO.metro.forEach(m=>mc.has(m)||mc.set(m,0)); GEO.dist.forEach(d=>dc.has(d)||dc.set(d,0));
+  const srt=m=>[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ru'));
+  return {metro:srt(mc),dist:srt(dc),n:pool};
+}
+function renderGeo(){
+  const D=geoData(), q=GEO.q.trim().toLowerCase();
+  const sel=[...[...GEO.metro].map(n=>['m',n]),...[...GEO.dist].map(n=>['d',n])];
+  const list=(GEO.tab==='metro'?D.metro:D.dist).filter(([n])=>!q||n.toLowerCase().includes(q));
+  const tabs=[['metro','Метро'],['dist','Район']]; // Figma 2164:90677: «Где» с детальки — как в списке лаб, без таба «Карта»
+  const n=D.n.filter(o=>!sel.length||o.m.some(m=>GEO.metro.has(m))||GEO.dist.has(o.d)).length;
+  $('#geo-body').innerHTML=`
+    <div class="gtop"><label class="gsrch">${SEARCHIC}<input id="geo-q" type="search" placeholder="Метро или район" value="${esc(GEO.q)}" autocomplete="off"></label>
+    ${sel.length?`<div class="gsel">${sel.map(([t,v])=>`<button class="gchip" data-act="geo-t:${t}:${encodeURIComponent(v)}" aria-label="Убрать ${esc(v)}">${t==='m'?`<u style="background:${MCOL[v]||'#999'}"></u>`:''}${esc(v)}<span class="gx">${FX}</span></button>`).join('')}</div>`:''}
+    <div class="gtabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" aria-selected="${GEO.tab===k}" class="${GEO.tab===k?'on':''}" data-act="geo-tab:${k}">${v}</button>`).join('')}</div></div>
+    <div class="glist">${list.length?list.map(([v,c])=>{const on=(GEO.tab==='metro'?GEO.metro:GEO.dist).has(v);return `<button class="grow" data-act="geo-t:${GEO.tab==='metro'?'m':'d'}:${encodeURIComponent(v)}" role="checkbox" aria-checked="${on}">${GEO.tab==='metro'?`<u style="background:${MCOL[v]||'#999'}"></u>`:''}<span class="gn">${esc(v)} <i>(${c})</i></span><b class="gck${on?' on':''}"></b></button>`}).join(''):`<div class="gempty">Ничего не нашли по запросу «${esc(GEO.q)}»</div>`}</div>`;
+  $('#geo-foot').innerHTML=`<button class="big gshow" data-act="geo-show" ${n?'':'disabled'}>${n?'Показать':'Нет лабораторий'}</button>${hi()}`;
+  const inp=$('#geo-q'); inp.addEventListener('input',()=>{GEO.q=inp.value; const p=inp.selectionStart; renderGeo(); const i2=$('#geo-q'); i2.focus(); i2.setSelectionRange(p,p);});
+}
 
 /* start: #analyses, #cat-<id> (категория), #all/#find (поиск по анализам), #search (общий поиск), #cart, #map, #lab, #pat, #res, #ok,
    #clinic (клиника с анализом), #clinic-lab (лаборатория), #orders (Мои записи), #order (детали заказа) */
@@ -1089,13 +1228,16 @@ else if(/^clinic(-lab)?$/.test(start)){ // деталька клиники с а
   const fe='hormones-03', wk=WLABS.findIndex(w=>w.brand==='rem'); // контекст макетов 619:20514 — пролактин
   go({s:'an',q:''});go({s:'detail',id:fe});go(start==='free'?clView('poly',fe):start==='clinic'?clView('w'+wk,fe):clView('kush',fe));}
 else if(start==='orders') resetTo({s:'orders'});
+else if(start==='where'){cur=null; go({s:'detail',id:(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id}); requestAnimationFrame(()=>{const s=$('#s-detail'),w=$('#b-where'); if(s&&w) s.scrollTop=w.offsetTop-150;});}
+else if(start==='geomap'){cur=null; const f=(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id; go({s:'detail',id:f}); addCart(f); go({s:'map'});}
 else if(start==='order'){resetTo({s:'orders'});go({s:'order',i:0});}
 NOANIM=false;
+
 /* =================== РЕЖИМ «СЦЕНАРИИ ДЛЯ ПОКАЗА» (по CJM 439:109448, стрелки 604:13254) =================== */
 (function(){
   const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   const ferr=()=>(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id;
-  function fresh(){cart.clear();LAB=null;ONE=null;ORDERS.length=0;ORDERS.push(ORD_DEMO);ORD_DEMO.st='wait';MO.tab='rec';MO.more={};PAID=null;PF=null;PATIENT=0;PAY.method='card';PAY.usePts=true;PAY.consent=true;PAY.brkOpen=true;MV.card=false;MV.sel=null;MV.searching=false;MV.place=null;MV.q='';MV.inited=false;BK=null;BK_OVR='auto';$('#bk-mode').value='auto';$('#dlg').hidden=true;closeSheet();}
+  function fresh(){chgReset();cart.clear();LAB=null;ONE=null;ORDERS.length=0;ORDERS.push(ORD_DEMO);ORD_DEMO.st='wait';MO.tab='rec';MO.more={};PAID=null;PF=null;PATIENT=0;PAY.method='card';PAY.usePts=true;PAY.consent=true;PAY.brkOpen=true;MV.card=false;MV.sel=null;MV.searching=false;MV.place=null;MV.q='';MV.inited=false;BK=null;BK_OVR='auto';$('#bk-mode').value='auto';$('#dlg').hidden=true;closeSheet();}
   function nav(views){const was=NOANIM;NOANIM=true;stack.length=0;cur=null;views.forEach((v,k)=>go(v,k>0,false));NOANIM=was;}
   const demo4=()=>['Пролактин','Билирубин общий','Глюкоза','Ферритин'].forEach(n=>{const i=DATA.items.find(x=>x.name===n||x.name.startsWith(n));if(i)addCart(i.id)});
   const PRL='hormones-03';
@@ -1162,10 +1304,17 @@ NOANIM=false;
     {t:'Сменить статус над телефоном, например «Часть результатов готова»',ev:'mo-st',hint:'Список «Статус заказа» над телефоном',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}])}},
     {t:'«Обратиться в поддержку»',ev:'mo-support',hl:'#mo-dbody [data-act=mo-support]',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);scrollTo('#mo-dbody [data-act=mo-support]','#s-order')}},
     {t:'«Записаться еще раз»: набор заказа в корзине',ev:'mo-repeat',hl:'#mo-dbody [data-morepeat]',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);scrollTo('#mo-dbody [data-morepeat]','#s-order')}}]},
-   {id:'fail',t:'Платёж не прошёл',d:'Ошибка оплаты и повторная попытка',steps:[
-    {t:'Выбрать «Карта банка другой страны»',ev:'pm:foreign',hl:'#co-body [data-pm=foreign]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);nav([CART,{s:'pat'},{s:'co'}])}},
-    {t:'Оплатить',ev:'scr:fail',hl:'#f-page [data-act=pay]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);PAY.method='foreign';nav([CART,{s:'pat'},{s:'co'}])}},
-    {t:'«Попробовать ещё раз»',ev:'scr:co',hl:'#f-page [data-act=retry]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);PAY.method='foreign';nav([CART,{s:'pat'},{s:'co'},{s:'fail'}])}}]}
+   {id:'fail',t:'Платёж не прошёл',d:'Ошибка оплаты и повторная попытка, платёж в обработке',steps:[
+    {t:'Над телефоном в списке «Оплата» выбрать «Платёж не прошёл»',ev:'paymode:fail',hint:'Список «Оплата» над телефоном',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);nav([CART,{s:'pat'},{s:'co'}])}},
+    {t:'Оплатить',ev:'scr:fail',hl:'#f-page [data-act=pay]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);CHG.pay='fail';$('#paychg').value='fail';nav([CART,{s:'pat'},{s:'co'}])}},
+    {t:'«Попробовать ещё раз»',ev:'scr:co',hl:'#f-page [data-act=retry]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);CHG.pay='fail';$('#paychg').value='fail';nav([CART,{s:'pat'},{s:'co'},{s:'fail'}])}},
+    {t:'«Платёж в обработке»: выбрать в списке «Оплата» и оплатить',ev:'scr:wait',hl:'#f-page [data-act=pay]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);CHG.pay='wait';$('#paychg').value='wait';nav([CART,{s:'pat'},{s:'co'}])}}]},
+   {id:'chg',t:'Что изменилось',d:'Корзина: плашка при открытии и шторка по кнопке; оплата: новая цена без возврата в корзину',steps:[
+    {t:'Открыть корзину: сверху плашка «В корзине произошли изменения»',ev:'scr:cart',hl:'#f-cart .gocart',pre:()=>{fresh();demo4();CHG.cart='city';$('#cchg').value='city';LAB=LABS[0];nav([A])}},
+    {t:'«Перейти к оформлению»: шторка с изменениями',ev:'chg-sheet',hl:'#f-page [data-act=checkout]',pre:()=>{fresh();demo4();CHG.cart='city';$('#cchg').value='city';LAB=LABS[0];nav([CART])}},
+    {t:'«Понятно»',ev:'chg-ok',hl:'#sheet [data-act=chg-ok]',pre:()=>{fresh();demo4();CHG.cart='city';$('#cchg').value='city';LAB=LABS[0];nav([CART]);chgCartSheet()}},
+    {t:'Оплата: «Оплатить» — шторка «Изменилась стоимость заказа»',ev:'chg-pay',hl:'#f-page [data-act=pay]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);CHG.pay='price';$('#paychg').value='price';nav([CART,{s:'pat'},{s:'co'}])}},
+    {t:'«Продолжить оформление»: остаёмся на оплате с новой ценой',ev:'chg-pay-ok',hl:'#sheet [data-act=chg-pay-ok]',pre:()=>{fresh();demo4();LAB=LABS[0];PATIENT=0;patFill(0);CHG.pay='price';$('#paychg').value='price';nav([CART,{s:'pat'},{s:'co'}]);chgPaySheet()}}]}
   ];
   let st={}; try{st=JSON.parse(LS('vitrina-sc')||'{}')||{}}catch(e){st={}}
   S.forEach(s=>{if(!Array.isArray(st[s.id])||st[s.id].length!==s.steps.length)st[s.id]=s.steps.map(()=>false)});
