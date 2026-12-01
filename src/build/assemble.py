@@ -92,7 +92,7 @@ _d = 0
 for _m in re.finditer(r'<(/?)div\b[^>]*>', h[_rs:]):
     _d += -1 if _m.group(1) else 1
     if _d == 0: _re = _rs + _m.start(); break
-h = h[:_re] + '<div class="hdots"><i class="on"></i><i></i><i></i></div>' + h[_re:]
+# точки карусели уже есть в разметке из Figma (svg), второй ряд не добавляем
 # бейдж «онлайн» у «Консилиума врачей» поверх картинки
 h = h.replace('right:0.25px;top:-2px"', 'right:0.25px;top:-2px;z-index:3"', 1)
 h = theme(h)
