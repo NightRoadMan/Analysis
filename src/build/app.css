@@ -1199,3 +1199,21 @@ button.mo-ln{text-decoration:none}
 .sheet{max-height:calc(100% - 88px)} /* шторки начинаются под шапкой, как 564:63433 */
 .ebig p{font-size:16px;line-height:24px} /* 439:111882 */
 .mcardwrap .lhrs2{margin-top:4px}
+
+/* главная: «Врач назначил» (3354:52912) */
+.rxw{background:var(--base);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%}
+.rxh{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;line-height:20px;color:var(--ink);text-align:left}
+.rxc{position:relative;display:flex;flex-direction:column;gap:12px;justify-content:space-between;padding:12px;border-radius:16px;background:var(--base);box-shadow:0 2px 12px rgba(13,13,13,.08);text-align:left;min-height:120px;flex:1;min-width:0}
+.rxc>svg{position:absolute;right:12px;top:12px}
+.rxt{display:flex;flex-direction:column;gap:2px;padding-right:32px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink)}
+.rxt b{font-size:13px;font-weight:600}
+.rxf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rxp{background:var(--brand-tint);color:var(--brand-ink);border-radius:12px;padding:4px 10px;font-size:13px;font-weight:600;line-height:18px;white-space:nowrap}
+.rx2{display:flex;gap:8px}
+.rxd{display:flex;justify-content:center;gap:6px}
+.rxd i{width:6px;height:6px;border-radius:3px;background:var(--line)}.rxd i.on{background:#F3AA00}
+.rx2 .rxc{min-height:96px}.rxt span{font-weight:400}
+/* онлайн-запись в клинику 923:61259 / 923:61210 */
+.bk-instant{color:#C98A00}
+#s-bkf .sw.on{background:var(--brand)}
+.bk-note.y{background:#FFF8E1;box-shadow:inset 0 0 0 1px #FFE3A3;color:#B88600}

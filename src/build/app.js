@@ -970,7 +970,7 @@ $('#ph').addEventListener('click',e=>{
   if(d.q){cur.q=d.q;renderGS(d.q);return}
   if(d.jump){window.__chipLock&&window.__chipLock();t.parentNode.scrollTo({left:t.offsetLeft-16,behavior:'smooth'});$$('#d-chips .chip').forEach(c=>c.classList.toggle('on',c===t));$('#'+d.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   const a=d.act;
-  if(a&&(bkAct(a,t)||chgAct(a))) return;
+  if(a&&(bkAct(a,t)||chgAct(a)||rxAct(a))) return;
   switch(a){
     case 'back': if(curScr()==='s-res'){resetTo({s:'ok'});break} back(); break;
     case 'resok': if(PAID){PAID.res=true;if(PAID.order)PAID.order.consent=true} resetTo({s:'ok'}); break;
