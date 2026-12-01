@@ -30,7 +30,7 @@ function rxFix(){ // у обёрток главной высоты фиксир�
 }
 function rxAct(a){
   switch(a){
-    case 'rx-cart': RX_IDS.forEach(id=>{if(!inCart(id))addCart(id)}); resetTo({s:'home'}); go({s:'cart'}); setTimeout(()=>snack('Добавили список в корзину'),250); SC.ev('rx'); return true;
+    case 'rx-cart': LAB=null; RX_IDS.forEach(id=>{if(!inCart(id))addCart(id)}); resetTo({s:'home'}); go({s:'cart'}); setTimeout(()=>snack('Добавили список в корзину'),250); SC.ev('rx'); return true;
     case 'rx-one': go({s:'an',q:''}); go({s:'detail',id:'general-02'}); return true;
     case 'rx-lor': case 'rx-all': toast('В этом прототипе раздел не подключён'); return true;
   }
