@@ -1217,3 +1217,7 @@ button.mo-ln{text-decoration:none}
 .bk-instant{color:#C98A00}
 #s-bkf .sw.on{background:var(--brand)}
 .bk-note.y{background:#FFF8E1;box-shadow:inset 0 0 0 1px #FFE3A3;color:#B88600}
+/* тёмная главная (923:67736): поле поиска светлое на жёлтой шапке */
+:root[data-theme="dark"] #s-home [data-act=search]{background-color:#FFFFFF!important}
+:root[data-theme="dark"] #s-home [data-act=search] *{color:#929297!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #s-home [data-act=search]{background-color:#FFFFFF!important}:root:not([data-theme="light"]) #s-home [data-act=search] *{color:#929297!important}}
