@@ -1076,8 +1076,8 @@ button.mo-ln{text-decoration:none}
 .gbadge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:16px;display:inline-flex;align-items:center;justify-content:center;margin-left:2px;box-sizing:border-box}
 .wempty{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:32px;outline:1px solid var(--border);outline-offset:-1px;text-align:center;align-items:center;width:100%;box-sizing:border-box}
 .wempty b{font-size:16px;line-height:20px}.wempty span{font-size:14px;line-height:20px;color:var(--light)}.wempty .big{margin-top:8px}
-.srow{display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--border);font-size:16px;font-weight:500;line-height:20px;text-align:left;width:100%}
-.srow:last-child{border-bottom:0}
+.sortrow{display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--border);font-size:16px;font-weight:500;line-height:20px;text-align:left;width:100%}
+.sortrow:last-child{border-bottom:0}
 .rdo{width:22px;height:22px;border-radius:50%;border:2px solid var(--accent);flex-shrink:0;box-sizing:border-box}
 .rdo.on{background:radial-gradient(circle,#fff 0 3.5px,var(--accent) 4px)}
 #s-geo{background:var(--base);display:flex;flex-direction:column}
@@ -1134,3 +1134,55 @@ button.mo-ln{text-decoration:none}
 .cl-pp b{font-size:16px;line-height:20px;font-weight:600}
 .cl-ptsbar{padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;line-height:20px}
 .cl-ptsbar svg:first-child{width:24px;height:24px}
+
+/* корзина: «Что изменилось» и информер недоступных (3549:56361, 4225:47768, 3000:41940) — 01.12 */
+.snack.warn{background:#FFF4E3;color:#E8890C}
+.snack span{display:flex;align-items:center;gap:8px}
+.snack span svg{width:20px;height:20px;flex-shrink:0}
+:root[data-theme="dark"] .snack.warn{background:#3A2A12;color:#F3AA00}
+.callnote.warnn{color:#E8890C;font-weight:500;font-size:13px}
+.callnote.warnn svg{color:#E8890C}
+.chgs .chgl{display:flex;flex-direction:column;gap:16px;padding:8px 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.chgi{display:flex;flex-direction:column;gap:6px}
+.chgi b{font-size:16px;font-weight:500;line-height:20px}
+.chgi .o{font-size:14px;line-height:20px;color:#E8890C;font-weight:500}
+.chgi .pc{display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px}
+.chgi .pc s{text-decoration:none;color:var(--light)}
+.chgi .pc svg{color:var(--light)}
+.chgi .pc b{font-size:14px;font-weight:600}
+.chgt{display:flex;flex-direction:column;gap:4px;margin-bottom:24px}
+.chgt b{font-size:18px;font-weight:700;line-height:24px}
+.chgt span{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--soft)}
+.chgs .lnk{margin-top:8px}
+/* оплата по 439:110376 */
+.brk{gap:12px}
+.brk div{font-size:14px;line-height:20px;align-items:baseline}
+.brk div span{flex:0 1 auto;border-bottom:0}
+.brk div::after{content:'';flex:1;min-width:12px;border-bottom:1px dotted var(--line);order:1;transform:translateY(-4px)}
+.brk div b{order:2;font-weight:600}
+.brk div.chg{background:var(--warn-bg);border-radius:8px;margin:0 -8px;padding:2px 8px}
+.brk div.chg b{color:var(--ink)}
+.pay+.pay{border-top:1px solid var(--border)}
+.pay{padding:12px 0}
+.paybtn{padding:0 0 0 24px}
+.paybtn>span:first-child{flex:1;text-align:center}
+.paybtn .bn{padding:0 24px}
+/* платёж в обработке 3579:45604 */
+.waitbox{display:flex;flex-direction:column;gap:16px;padding:24px 16px 0}
+.waitbox .wimg{align-self:center;width:300px;max-width:100%;height:240px;display:flex;align-items:center;justify-content:center}
+.waitbox h1{margin:0;font-size:22px;font-weight:700;line-height:28px}
+.waitbox p{margin:0;font-size:16px;line-height:24px;color:var(--soft)}
+#s-wait{background:var(--base)}
+/* неоплата 439:112254 */
+#fail-pts{background:#FFF8E1;color:#B88600}
+/* данные пациента 518:32601 */
+.pform .fld+.fld,.pform .fld+.ferr+.fld{margin-top:16px}
+.fld .fx{width:20px;height:20px;border-radius:50%;background:#C9CBD0;position:relative}
+.fld .fx svg path{stroke:#fff;stroke-width:2}
+.sheet .sfoot.chgs{align-items:stretch;text-align:left;padding-left:16px;padding-right:16px;gap:0}
+.sheet .sfoot.chgs .hi,.sheet .sfoot.chgs>.home{margin-left:-16px;margin-right:-16px}
+.sheet .sfoot.chgs .big.wide{width:100%;max-width:none}
+.sheet .sfoot.chgs .chev-ctl{align-self:center;margin:-8px 0 8px}
+.sheet .sfoot.chgs .sh{margin-bottom:12px}
+.sheet .sfoot.chgs .lnk{align-self:center}
+.okbox{padding-top:8px}

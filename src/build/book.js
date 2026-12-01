@@ -53,8 +53,9 @@ function renderBK(){
   <div class="csec bk-form">
     <div class="bk-note g">${IC_PH16}<span>Предварительная запись — клиника перезвонит</span></div>
     ${bkPatHTML()}
-    <button class="big wide paybtn" data-act="bk-send"><span>Записаться</span><span class="sep"></span><span class="bn">${SV.coinY}+${fmt0(bkPts())}</span></button>
-    <p class="bk-legal">Нажимая кнопку «Записаться», я даю <a href="#" data-act="noop">согласие</a> на обработку персональных данных</p>
+    <button class="big wide paybtn" data-act="bk-send" ${BK.c2!==false?'':'disabled'}><span>Записаться</span><span class="sep"></span><span class="bn">${SV.coinY}+${fmt0(bkPts())}</span></button>
+    <p class="bk-legal">Продолжая, вы соглашаетесь с <a href="#" data-act="noop">Офертой на запись</a> и <a href="#" data-act="noop">Политикой конфиденциальности</a></p>
+    <button class="consent" data-act="bk-c2cb"><span class="cb y${BK.c2!==false?' on':''}"><i>${SV.tick}</i></span><span>Даю <u>согласие</u> на получение звонков по моей записи</span></button>
   </div>`;
 }
 /* 923:61259 / 923:64461 — выбор даты и времени */
@@ -130,7 +131,7 @@ function callYes(){
     <button class="lnk" data-act="call-keep" style="height:44px">Нет, оставить анализы</button>${hi()}</div>`);
 }
 /* верхний снек (компонент Snack, 923:59613 / 923:59206) */
-let snt; function snack(m){const s=$('#snack');s.querySelector('span').textContent=m;s.classList.add('on');clearTimeout(snt);snt=setTimeout(()=>s.classList.remove('on'),3000)}
+let snt; function snack(m,cls){const s=$('#snack');s.querySelector('span').innerHTML=(cls==='warn'?SV.alert:'')+esc(m);s.classList.toggle('warn',cls==='warn');s.classList.add('on');clearTimeout(snt);snt=setTimeout(()=>s.classList.remove('on'),3000)}
 
 function bkAct(a,t){
   switch(a){
@@ -141,6 +142,7 @@ function bkAct(a,t){
     case 'bk-pts': BK.usePts=!BK.usePts; renderBKF(); return true;
     case 'bk-c1': BK.c1=!BK.c1; renderBKF(); return true;
     case 'bk-c2': BK.c2=!BK.c2; renderBKF(); return true;
+    case 'bk-c2cb': BK.c2=BK.c2===false; renderBK(); return true; // 855:56203, узел 3520:56332
     case 'bk-wk': BK.wk=Math.max(0,BK.wk+ +t.dataset.d); BK.day=null; renderSlot(); return true;
     case 'bk-fx': {const k=t.dataset.fk;BK[k]='';const sc=cur.s==='bk'?renderBK:renderBKF;sc();const i=document.querySelector(`[data-bkf="${k}"]`);if(i)i.focus();return true}
     case 'bk-ical': toast('Добавили в календарь'); return true;

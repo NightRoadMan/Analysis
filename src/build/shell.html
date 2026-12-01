@@ -24,6 +24,8 @@
       <button type="button" data-mode-set="sc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="4" height="4" rx="1"/><path d="m3.4 11 1.1 1.1 2-2.1M9 4.5h4.5M9 11h4.5"/></svg><span>Сценарии</span></button>
     </div>
     <label class="seg ordctl" id="bk-ctl" hidden><span>Запись в клинику</span><select id="bk-mode" aria-label="Способ записи в клинику"></select></label>
+    <label class="seg ordctl" id="cchg-ctl" hidden><span>Корзина</span><select id="cchg" aria-label="Изменения в корзине"></select></label>
+    <label class="seg ordctl" id="pay-ctl" hidden><span>Оплата</span><select id="paychg" aria-label="Результат оплаты"></select></label>
     <label class="seg ordctl" id="ord-ctl" hidden><span id="ord-lbl">Статус заказа</span><select id="ord-st" aria-label="Статус заказа"></select></label>
   </div>
 <div class="stagerow">
@@ -183,6 +185,12 @@
   </section>
 
   <!-- FAIL -->
+  <!-- ПЛАТЁЖ В ОБРАБОТКЕ (Figma 3579:45604) -->
+  <section class="scr" id="s-wait" hidden>
+    @@SB@@
+    <div id="wait-body"></div>
+  </section>
+
   <section class="scr" id="s-fail" hidden>
     @@SB@@
     <div class="failbox">
