@@ -63,5 +63,7 @@ $('#paychg').addEventListener('change',e=>{CHG.pay=e.target.value;CHG.price=null
 function chgSel(){
   const c=$('#cchg-ctl'), p=$('#pay-ctl'); if(!c||!p) return;
   c.hidden=!(CUR_ID==='s-cart'&&cart.size>1&&!isClinic(LAB)); p.hidden=CUR_ID!=='s-co';
+  const pl=$('#pl-ctl'); if(pl) pl.hidden=!(CUR_ID==='s-map'||(CUR_ID==='s-cart'&&LAB&&cart.size));
 }
-function chgReset(){CHG.cart='none';CHG.pay='ok';CHG.ack=false;CHG.price=null;CHG.priceAck=false;$('#cchg').value='none';$('#paychg').value='ok';}
+$('#plsel').addEventListener('change',e=>{PL=e.target.value==='on';if(cur&&cur.s==='cart'){renderCart();updateFooters('s-cart')}if(cur&&cur.s==='map'){renderMSheet();renderMarkers()}});
+function chgReset(){PL=true;$('#plsel').value='on';CHG.cart='none';CHG.pay='ok';CHG.ack=false;CHG.price=null;CHG.priceAck=false;$('#cchg').value='none';$('#paychg').value='ok';}
