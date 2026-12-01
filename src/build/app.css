@@ -1276,3 +1276,8 @@ button.mo-ln{text-decoration:none}
 .mtag{white-space:nowrap;height:24px;padding:0 8px;text-overflow:ellipsis}
 .tot.pl span:first-child,.tot.pl .pr b{font-size:16px;font-weight:600}
 .mtag>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* «Где сдать» по 4702:65515/65599: часы и телефон #929297, шеврон вплотную, отступы 16 */
+.lhrs{gap:8px;margin:0}
+.lhrs>svg:last-child{margin-left:-6px}
+.lhrs .ci{color:#929297}
+.lab .logo .of{display:none}

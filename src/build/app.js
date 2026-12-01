@@ -23,7 +23,7 @@ function hash(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCod
 const rnd=(str)=>hash(str)/4294967296;
 const SV={
   chevR:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m10 7 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  chevD:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4.5 6.5h7L8 10Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>',
+  chevD:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4.6 6.2h6.8c.45 0 .67.54.35.85L8.4 10.4a.57.57 0 0 1-.8 0L4.25 7.05c-.32-.31-.1-.85.35-.85Z" fill="#929297"/></svg>',
   chevUp:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 12.5 5-5 5 5" stroke="#F3AA00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   grabDown:'<svg width="48" height="20" viewBox="0 0 48 20"><path d="M15 8l9 4 9-4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   tick:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -282,7 +282,7 @@ const byName=n=>DATA.items.find(i=>i.name===n);
 
 /* ---------- general search («Запись и анализы») ---------- */
 function gsRow(i){ // без корзины: только переход на детальку
-  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(fromPrice(i))}</span></span><span style="color:var(--light)">${SV.chevR}</span></button>`;
+  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(fromPrice(i))}</span></span><span style="color:#D7D7D9">${SV.chevR}</span></button>`;
 }
 function renderGS(q){
   const inp=$('#q'); if(inp.value!==q) inp.value=q; $('#q-wrap').classList.toggle('has',!!q);
@@ -295,16 +295,16 @@ function renderGS(q){
     }</div></div></div>`;
     return;
   }
-  const catRow=c=>`<button class="row" data-cat="${c.id}"><span>${c.title}</span><span style="color:var(--light)">${SV.chevR}</span></button>`;
+  const catRow=c=>`<button class="row" data-cat="${c.id}"><span>${c.title}</span><span style="color:#D7D7D9">${SV.chevR}</span></button>`;
   const first=DATA.cats.slice(0,5), rest=DATA.cats.slice(5);
   const glu=byName('Глюкоза'), alt=byName('АлАТ (АЛТ, Аланинаминотрансфераза)')||DATA.items[21], hom=DATA.items.find(i=>/Гомоцистеин/.test(i.name));
-  const soon=t=>`<button class="row" data-act="soon"><span>${t}</span><span style="color:var(--light)">${SV.chevR}</span></button>`;
+  const soon=t=>`<button class="row" data-act="soon"><span>${t}</span><span style="color:#D7D7D9">${SV.chevR}</span></button>`;
   body.innerHTML=`<div class="secs">
    <div class="sec pb0"><div class="sh">История поиска</div><div class="rows">
-     <button class="row" data-cat="vitamins"><span>Витамины</span><span style="color:var(--light)">${SV.chevR}</span></button>
-     <button class="row" data-cat="biochemistry"><span>Биохимия</span><span style="color:var(--light)">${SV.chevR}</span></button>
+     <button class="row" data-cat="vitamins"><span>Витамины</span><span style="color:#D7D7D9">${SV.chevR}</span></button>
+     <button class="row" data-cat="biochemistry"><span>Биохимия</span><span style="color:#D7D7D9">${SV.chevR}</span></button>
      ${hom?gsRow(hom):''}
-     <button class="row" data-q="ПЦР"><span>ПЦР-тест на коронавирус</span><span style="color:var(--light)">${SV.chevR}</span></button>
+     <button class="row" data-q="ПЦР"><span>ПЦР-тест на коронавирус</span><span style="color:#D7D7D9">${SV.chevR}</span></button>
    </div></div>
    <div class="sec pb0"><div class="sh">История просмотра</div><div class="rows">
      ${glu?gsRow(glu):''}${alt?gsRow(alt):''}
@@ -402,7 +402,7 @@ function openUpsell(id){ // только при добавлении с дета
     </div>
     <div class="csec slist" style="padding-bottom:4px"><div class="sh">Вместе с этим сдают</div><div class="rows3">${related([id],8).map(x=>rowHTML(x,'full')).join('')}</div></div>
   </div>
-  <div class="sfoot"><button class="big in wide" data-act="upcat">Перейти в каталог</button><button class="gocart" data-act="cart" id="up-go"><span class="t"><b>Перейти в корзину</b><span>${anW(cart.size)}</span></span>${CHEVW}</button>${hi()}</div>`);
+  <div class="sfoot"><button class="big in wide" data-act="upcat">Искать ещё</button><button class="gocart" data-act="cart" id="up-go"><span class="t"><b>Перейти в корзину</b><span>${anW(cart.size)}</span></span>${CHEVW}</button>${hi()}</div>`);
 }
 /* ---------- часы забора (Figma 571:66491) ---------- */
 const HOURS=[['Понедельник','07:30—19:00'],['Вторник','07:00—19:30'],['Среда','07:30—19:00'],['Четверг','08:00—20:00'],['Пятница','07:30—17:00'],['Суббота','08:00—14:00'],['Воскресенье','Выходной']];
@@ -1023,7 +1023,7 @@ $('#ph').addEventListener('click',e=>{
     case 'allcat': go({s:'cat',c:'all',q:''}); break;
     case 'clear': cur.q='';renderGS('');$('#q').focus(); break;
     case 'cclear': cur.q='';renderCat();$('#cq').focus(); break;
-    case 'morecats': {const rows=$('#cat-rows');rows.innerHTML+=DATA.cats.slice(5).map(c=>`<button class="row" data-cat="${c.id}"><span>${c.title}</span><span style="color:var(--light)">${SV.chevR}</span></button>`).join('');t.remove();break;}
+    case 'morecats': {const rows=$('#cat-rows');rows.innerHTML+=DATA.cats.slice(5).map(c=>`<button class="row" data-cat="${c.id}"><span>${c.title}</span><span style="color:#D7D7D9">${SV.chevR}</span></button>`).join('');t.remove();break;}
     case 'showall': $('#d-desc').classList.add('full');t.hidden=true; break;
     case 'dadd': if(!inCart(cur.id)){addCart(cur.id);refresh();openUpsell(cur.id)} else go({s:'cart'}); break;
     case 'drm': delCart(cur.id);refresh();toast('Убрали из корзины'); break;
