@@ -124,7 +124,7 @@ function bkFinish(){ // записанные анализы уходят из к
 
 /* шторка «Позвонить»: «Да» → «Очистить корзину?» (923:57415) */
 function callYes(){
-  openSheet(`<div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div><div class="sbody"></div><div class="sfoot callq">
+  openSheet(`<div class="sbody"></div><div class="sfoot callq"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Очистить корзину?</div>
     <p class="callq-p">Вы записались по телефону, оформлять эти анализы в приложении не нужно.</p>
     <button class="big wide" data-act="call-clear">Да, очистить</button>

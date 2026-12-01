@@ -1017,7 +1017,7 @@ $('#ph').addEventListener('click',e=>{
     case 'pts': PAY.usePts=!PAY.usePts; renderCO(); renderPageFooter('s-co'); break;
     case 'pay': if(!PAY.consent){toast('Нужно согласие на обработку данных');break} pay(); break;
     case 'retry': back(); break;
-    case 'closefail': stack.pop(); back(); break;
+    case 'closefail': while(stack.length>1&&stack[stack.length-1].s!=='cart') stack.pop(); stack.length>1?back():resetTo({s:'cart'}); break; // «Закрыть» — в корзину
     case 'support': e.preventDefault(); toast('Откроем чат поддержки'); break;
     case 'records': MO.tab='rec'; resetTo({s:'orders'},1); break;
     case 'home': resetTo({s:'home'},-1); break;

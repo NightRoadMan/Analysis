@@ -937,7 +937,7 @@ button.mo-ln{text-decoration:none}
 #s-home::after{content:"";display:block;height:120px} /* последний ряд рекомендаций и точки над таббаром (439:109476) */
 
 /* обычная клиника: запись по телефону (765:23378, 836:26532) */
-.callnote{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:600;line-height:16px;color:var(--brand-ink);margin-bottom:12px}
+.callnote{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:600;line-height:16px;color:var(--brand-ink);margin:0 8px 12px}
 .callnote svg{width:16px;height:16px;flex-shrink:0}
 .callbtn,.callq .big{display:flex;align-items:center;justify-content:center;gap:8px}
 .callq{display:flex;flex-direction:column;gap:16px}
@@ -1141,7 +1141,7 @@ button.mo-ln{text-decoration:none}
 .snack span{display:flex;align-items:center;gap:8px}
 .snack span svg{width:20px;height:20px;flex-shrink:0}
 :root[data-theme="dark"] .snack.warn{background:#3A2A12;color:#F3AA00}
-.callnote.warnn{color:#E8890C;font-weight:500;font-size:13px}
+.callnote.warnn{color:#E8890C;font-weight:500;font-size:12px}
 .callnote.warnn svg{color:#E8890C}
 .chgs .chgl{display:flex;flex-direction:column;gap:16px;padding:8px 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
 .chgi{display:flex;flex-direction:column;gap:6px}
@@ -1234,3 +1234,5 @@ button.mo-ln{text-decoration:none}
 /* Отзывы 620:23701: «Заблокировано / Нерелевантно» с числом справа, над ними разделитель */
 .cl-blk{border-top:1px solid var(--line);padding-top:8px}
 .cl-blk>div{display:flex;justify-content:space-between;gap:8px}.cl-blk b{color:var(--ink);font-weight:600}
+
+#s-bkok{background:var(--base)}
