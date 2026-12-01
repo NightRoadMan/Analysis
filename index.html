@@ -1079,6 +1079,49 @@ button.mo-ln{text-decoration:none}
 #fail-pts{color:var(--warn-fg)}
 .showall>*:last-child{transform:none!important;rotate:none!important}.showall>*:last-child *{transform:none!important;rotate:none!important}
 
+/* ---- фильтры «Где сдать» (Figma 1703:77584) ---- */
+.wqf{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px;width:calc(100% + 32px)!important;box-sizing:border-box}
+.wqf::-webkit-scrollbar{display:none}
+.wqf>*{flex-shrink:0}
+.wfc{background:var(--base)}
+.gbadge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:16px;display:inline-flex;align-items:center;justify-content:center;margin-left:2px;box-sizing:border-box}
+.wempty{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:32px;outline:1px solid var(--border);outline-offset:-1px;text-align:center;align-items:center;width:100%;box-sizing:border-box}
+.wempty b{font-size:16px;line-height:20px}.wempty span{font-size:14px;line-height:20px;color:var(--light)}.wempty .big{margin-top:8px}
+.srow{display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--border);font-size:16px;font-weight:500;line-height:20px;text-align:left;width:100%}
+.srow:last-child{border-bottom:0}
+.rdo{width:22px;height:22px;border-radius:50%;border:2px solid var(--accent);flex-shrink:0;box-sizing:border-box}
+.rdo.on{background:radial-gradient(circle,#fff 0 3.5px,var(--accent) 4px)}
+#s-geo{background:var(--base);display:flex;flex-direction:column}
+#s-geo[hidden]{display:none}
+.gres{position:absolute;right:16px;top:0;height:44px;padding:0 16px;border-radius:22px;background:var(--glass);box-shadow:0 0 0 1px var(--border) inset;color:var(--accent);font-size:16px;font-weight:600}
+.gtop{position:sticky;top:0;background:var(--base);z-index:2;padding:4px 16px 0;display:flex;flex-direction:column;gap:12px}
+.gsrch{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:16px;box-shadow:0 0 0 1px var(--border) inset;color:var(--light)}
+.gsrch input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0}
+.gsrch input::placeholder{color:var(--light)}
+.gsrch input::-webkit-search-cancel-button{display:none}
+.gsel{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.gsel::-webkit-scrollbar{display:none}
+.gchip{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 16px;border-radius:18px;background:color-mix(in srgb,var(--ink) 6%,var(--base));font-size:15px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.gchip u,.grow u{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.gx{display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 14%,var(--base));color:var(--light)}
+.gx svg{width:12px;height:12px}
+.gtabs{display:flex;margin:0 -16px;border-bottom:1px solid var(--border)}
+.gtabs button{flex:1;height:40px;font-size:15px;font-weight:600;color:var(--light);border-bottom:2px solid transparent;margin-bottom:-1px}
+.gtabs button.on{color:var(--ink);border-color:var(--accent)}
+.glist{display:flex;flex-direction:column;padding:0 16px 16px}
+.grow{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--border);text-align:left;width:100%;font-size:16px;line-height:20px;font-weight:500}
+.grow .gn{flex:1}.grow i{font-style:normal;color:var(--light)}
+.gck{width:22px;height:22px;border-radius:6px;border:2px solid var(--accent);flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.gck.on{background:var(--accent)}
+.gck.on::after{content:'';width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.gempty{padding:32px 0;text-align:center;color:var(--light);font-size:15px}
+.gfoot{position:sticky;bottom:0;margin-top:auto;padding:12px 16px 0;background:linear-gradient(to top,var(--base) 75%,transparent);z-index:3;display:flex;flex-direction:column;align-items:center}
+.gshow{background:var(--yellow)!important;color:#fff!important}
+.wcard.woff{display:none!important}
+.wqf .wfc>div{font-size:14px!important;font-weight:600!important;line-height:16px!important}.wqf .wfc{padding:7px 10px!important;gap:4px!important}
+.gtabs button{display:flex;align-items:center;justify-content:center}
+
+
 </style>
 </head>
 <body>
@@ -1179,6 +1222,16 @@ button.mo-ln{text-decoration:none}
     </div>
     <button class="mtoggle" id="m-toggle" type="button" data-act="mlist"></button>
     <div class="msheet" id="m-sheet"></div>
+  </section>
+
+  <!-- GEOFILTER «Где» (Figma 1725:80641) -->
+  <section class="scr" id="s-geo" hidden>
+    <header class="hdr flat">
+      <div class="sb"><div style="align-self:stretch;box-sizing:border-box;flex-shrink:0;height:44px;overflow:clip;position:relative"><div style="box-sizing:border-box;height:30px;left:78px;position:absolute;top:0px;width:219px"></div><svg viewbox="0 0 66.66 11.34" preserveaspectratio="none" width="66.66" height="11.34" xmlns="http://www.w3.org/2000/svg" style="left:293.667px;top:19.3306px;width:66.66px;height:11.34px;display:inline-block;overflow:visible;position:absolute"><g transform="matrix(1 0 0 1 42.333 0.002)"><path d="M2.667 0L2.667 1L19.333 1L19.333 0L19.333 -1L2.667 -1L2.667 0ZM22 2.667L21 2.667L21 8.667L22 8.667L23 8.667L23 2.667L22 2.667ZM19.333 11.333L19.333 10.333L2.667 10.333L2.667 11.333L2.667 12.333L19.333 12.333L19.333 11.333ZM0 8.667L1 8.667L1 2.667L0 2.667L-1 2.667L-1 8.667L0 8.667ZM2.667 11.333L2.667 10.333C1.746 10.333 1 9.587 1 8.667L0 8.667L-1 8.667C-1 10.692 0.642 12.333 2.667 12.333L2.667 11.333ZM22 8.667L21 8.667C21 9.587 20.254 10.333 19.333 10.333L19.333 11.333L19.333 12.333C21.358 12.333 23 10.692 23 8.667L22 8.667ZM19.333 0L19.333 1C20.254 1 21 1.746 21 2.667L22 2.667L23 2.667C23 0.642 21.358 -1 19.333 -1L19.333 0ZM2.667 0L2.667 -1C0.642 -1 -1 0.642 -1 2.667L0 2.667L1 2.667C1 1.746 1.746 1 2.667 1L2.667 0Z" fill-rule="nonzero" fill="#070707" style="opacity:0.35"></path><path transform="matrix(1 0 0 1 23 3.667)" d="M0.000 0.000C0.000 0.000 0.000 4.000 0.000 4.000C0.805 3.661 1.328 2.873 1.328 2.000C1.328 1.127 0.805 0.339 0.000 0.000Z" fill-rule="nonzero" fill="#070707" style="opacity:0.4"></path><path transform="matrix(1 0 0 1 2 2)" d="M1.333 0.000C1.333 0.000 16.667 0.000 16.667 0.000C17.020 0.000 17.359 0.140 17.609 0.391C17.860 0.641 18.000 0.980 18.000 1.333C18.000 1.333 18.000 6.000 18.000 6.000C18.000 6.736 17.403 7.333 16.667 7.333C16.667 7.333 1.333 7.333 1.333 7.333C0.597 7.333 0.000 6.736 0.000 6.000C0.000 6.000 0.000 1.333 0.000 1.333C-0.000 0.597 0.597 0.000 1.333 0.000Z" fill-rule="nonzero" fill="#070707"></path></g><path transform="matrix(1 0 0 1 22.027 0)" d="M5.427 8.401C6.702 7.322 8.571 7.322 9.847 8.401C9.911 8.459 9.947 8.541 9.949 8.627C9.951 8.714 9.917 8.797 9.855 8.858L7.858 10.873C7.800 10.932 7.720 10.966 7.637 10.966C7.553 10.966 7.474 10.932 7.415 10.873L5.417 8.858C5.355 8.797 5.321 8.714 5.323 8.627C5.325 8.541 5.363 8.459 5.427 8.401ZM2.762 5.711C5.510 3.155 9.766 3.155 12.514 5.711C12.576 5.771 12.611 5.854 12.612 5.940C12.613 6.026 12.579 6.109 12.519 6.170L11.364 7.337C11.245 7.456 11.053 7.459 10.931 7.343C10.028 6.526 8.854 6.073 7.637 6.073C6.420 6.074 5.247 6.526 4.345 7.343C4.223 7.459 4.030 7.456 3.911 7.337L2.757 6.170C2.696 6.109 2.662 6.026 2.663 5.940C2.664 5.854 2.700 5.771 2.762 5.711ZM0.097 3.029C4.312 -1.010 10.962 -1.010 15.177 3.029C15.238 3.089 15.272 3.172 15.272 3.257C15.273 3.343 15.239 3.425 15.179 3.486L14.022 4.653C13.903 4.772 13.711 4.773 13.590 4.655C11.984 3.129 9.853 2.278 7.637 2.278C5.421 2.278 3.289 3.129 1.683 4.655C1.562 4.773 1.369 4.772 1.250 4.653L0.094 3.486C0.033 3.425 -0.001 3.343 0.000 3.257C0.001 3.172 0.036 3.089 0.097 3.029Z" fill-rule="nonzero" fill="#070707"></path><path transform="matrix(1 0 0 1 0 0.336)" d="M2.000 6.667C2.552 6.667 3.000 7.115 3.000 7.667L3.000 9.667C3.000 10.219 2.552 10.667 2.000 10.667L1.000 10.667C0.448 10.667 0.000 10.219 0.000 9.667L0.000 7.667C0.000 7.115 0.448 6.667 1.000 6.667L2.000 6.667ZM6.667 4.667C7.219 4.667 7.667 5.115 7.667 5.667L7.667 9.667C7.667 10.219 7.219 10.667 6.667 10.667L5.667 10.667C5.115 10.667 4.667 10.219 4.667 9.667L4.667 5.667C4.667 5.115 5.115 4.667 5.667 4.667L6.667 4.667ZM11.333 2.333C11.885 2.333 12.333 2.781 12.333 3.333L12.333 9.667C12.333 10.219 11.885 10.667 11.333 10.667L10.333 10.667C9.781 10.667 9.333 10.219 9.333 9.667L9.333 3.333C9.333 2.781 9.781 2.333 10.333 2.333L11.333 2.333ZM16.000 0.000C16.552 -0.000 17.000 0.448 17.000 1.000L17.000 9.667C17.000 10.219 16.552 10.667 16.000 10.667L15.000 10.667C14.448 10.667 14.000 10.219 14.000 9.667L14.000 1.000C14.000 0.448 14.448 0.000 15.000 0.000L16.000 0.000Z" fill-rule="nonzero" fill="#070707"></path></svg><div style="box-sizing:border-box;height:21px;left:21px;position:absolute;top:14px;width:54px"><div style="border-radius:32px;box-sizing:border-box;height:21px;left:0px;position:absolute;top:0px;width:54px"><div style="box-sizing:border-box;color:var(--ink);font-family:system-ui, sans-serif;font-size:15px;font-weight:600;left:8px;letter-spacing:0.374px;line-height:18px;position:absolute;top:2px;width:max-content">10:10</div></div></div></div></div>
+      <div class="tb"><button class="gb" data-act="geo-x" aria-label="Закрыть" style="color:var(--ink)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><div class="tt">Где</div><button class="gres" id="geo-reset" data-act="geo-reset">Сбросить</button></div>
+    </header>
+    <div id="geo-body" style="flex:1"></div>
+    <div class="gfoot" id="geo-foot"></div>
   </section>
 
   <!-- PATIENT DATA (Figma 518:32601) -->
@@ -1458,6 +1511,7 @@ function render(view){
   else if(view.s==='detail'){renderDetail(view.id);show('s-detail');}
   else if(view.s==='cart'){renderCart();show('s-cart');}
   else if(view.s==='map'){show('s-map');renderMap(true);}
+  else if(view.s==='geo'){show('s-geo');renderGeo();}
   else if(view.s==='pat'){renderPat();show('s-pat');}
   else if(view.s==='co'){renderCO();show('s-co');}
   else if(view.s==='res'){renderRes();show('s-res');}
@@ -1793,7 +1847,7 @@ function renderDetail(id){
   $$('#d-map .pp').forEach(el=>{el.textContent=el.dataset.pre+fmt(r10(+el.dataset.base*fac))});
   $$('#b-where [data-clinic-add]').forEach(b=>b.dataset.cartId=id);
   $$('#b-where .lhrs b.hz').forEach(b=>b.textContent=hoursToday());
-  setDetailAdd(id); updWhere(); window.__detailSticky&&window.__detailSticky();
+  wInit(); setDetailAdd(id); updWhere(); wApply(); window.__detailSticky&&window.__detailSticky();
   
 }
 
@@ -1823,7 +1877,7 @@ function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRA
 const PIN_W='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 function updWhere(){ // вариант A: «В корзине» у выбранного филиала, «Сдать здесь» у остальных, пока анализ в корзине
   const id=cur&&cur.id; if(!id) return;
-  document.querySelectorAll('#b-where .cp').forEach(cp=>{if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts')))cp.insertAdjacentHTML('afterend',`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`)}); // 923:65161
+  document.querySelectorAll('#b-where .cp').forEach(cp=>{const wc=cp.closest('.wcard');if(wc&&wc.dataset.nopts)return;if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts')))cp.insertAdjacentHTML('afterend',`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`)}); // 923:65161
   const inC=inCart(id), labW=LAB&&String(LAB.id).startsWith('w');
   document.querySelectorAll('#b-where [data-clinic-add]').forEach(b=>{
     const wid='w'+b.dataset.wk, sel=!!(inC&&LAB&&LAB.id===wid), here=inC&&!sel;
@@ -2090,7 +2144,7 @@ function applyView(){world.style.transform=`translate(${MV.x}px,${MV.y}px) scale
 const mapIds=()=>{const ids=checkedIds(); return ids.length?ids:[...cart.keys()]};
 function filtered(){
   const ids=mapIds();
-  return LABS.filter(L=>(!MV.brands.size||MV.brands.has(L.brand.k))&&(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0);
+  return LABS.filter(L=>(!MV.brands.size||MV.brands.has(L.brand.k))&&(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0&&geoOk(MV,[L.metro],L.dist));
 }
 const toScr=(L)=>[MV.x+L.x*MV.s, MV.y+L.y*MV.s];
 function inView(L){const [sx,sy]=toScr(L);return sx>-10&&sx<vpW()+10&&sy>HDR-10&&sy<visibleH()+10}
@@ -2143,9 +2197,10 @@ function chipsHTML(){
   const pl=MV.place&&!MV.place.me?MV.place.n:'Где';
   const okI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="#F3AA00" stroke-width="1.5"/><path d="m5.4 8.1 1.8 1.8 3.4-3.6" stroke="#F3AA00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // чипсы-фильтры (Figma 518:32466): выбранный — жёлтая обводка и крестик сброса
-  const X=k=>`<span class="fx" data-act="${k}" role="button" aria-label="Сбросить фильтр">${FX}</span>`;
+  const X=k=>`<span class="fx" aria-hidden="true">${FX}</span>`;
   const plOn=MV.place&&!MV.place.me, brOn=MV.brands.size>0;
-  return `<button data-act="f-pts" class="${MV.pts?'on':''}" aria-pressed="${MV.pts}">${SV.coin}Оплата баллами${MV.pts?X('f-pts'):''}</button><button data-act="f-full" class="${MV.full?'on':''}" aria-pressed="${MV.full}">${okI}Всё в наличии${MV.full?X('f-full'):''}</button><button data-act="f-place" class="${plOn?'on':''}">${SV.pin}${esc(pl.length>18?pl.slice(0,17)+'…':pl)}${plOn?X('f-place-x'):SV.chevD}</button>`;
+  const gn=geoN(MV);
+  return `<button data-act="f-pts" class="${MV.pts?'on':''}" aria-pressed="${MV.pts}">${SV.coin}Оплата баллами${MV.pts?X('f-pts-x'):''}</button><button data-act="f-full" class="${MV.full?'on':''}" aria-pressed="${MV.full}">${okI}Всё в наличии${MV.full?X('f-full-x'):''}</button><button data-act="f-geo" class="${gn?'on':''}" aria-pressed="${!!gn}">${SV.pin}Где${gn?`<span class="gbadge">${gn}</span>`:''}${SV.chevD}</button>`;
 }
 function renderMSheet(){
   const s=$('#m-sheet'), ids=mapIds();
@@ -2167,6 +2222,7 @@ function renderMSheet(){
     <div class="mtop"><div class="qf" id="m-qf">${chipsHTML()}</div></div>
     ${MV.searching?`<div class="mlist" id="m-sugg" style="background:var(--base)"></div>`:(MV.sheet==='peek'?'':`<div class="mlist" id="m-list"></div>`)}`;
   if(MV.searching) renderSugg(); else renderMList();
+  if(MV.qfFocus){qfShow('#m-qf',MV.qfFocus); MV.qfFocus=null;}
   const ctl=$('#m-ctrls'); ctl.style.bottom=(H+12)+'px'; ctl.hidden=MV.sheet==='full';
   const tg=$('#m-toggle'); tg.hidden=true; tg.style.bottom=(MV.sheet==='full'?28:H+16)+'px';
   tg.innerHTML=MV.sheet==='full'?`${SV.place}Карта`:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01"/></svg>Списком`;
@@ -3005,18 +3061,35 @@ $('#ph').addEventListener('click',e=>{
     case 'f-place-x': MV.place=null; MV.q=''; MV.searching=false; renderMSheet(); renderMarkers(); break;
     case 'f-brand-x': MV.brands.clear(); renderMSheet(); renderMarkers(); break;
     case 'wf': {const on=t.classList.toggle('on'); t.setAttribute('aria-pressed',String(on)); const x=t.querySelector('.fx'); if(on&&!x) t.insertAdjacentHTML('beforeend',`<span class="fx">${FX}</span>`); else if(!on&&x) x.remove(); break;}
-    case 'f-pts': MV.pts=!MV.pts; renderMSheet(); renderMarkers(); break;
-    case 'f-full': MV.full=!MV.full; renderMSheet(); renderMarkers(); break;
+    case 'f-pts': MV.qfFocus='f-pts'; MV.pts=!MV.pts; renderMSheet(); renderMarkers(); break; // всё тело чипса: включает и выключает
+    case 'f-pts-x': MV.qfFocus='f-pts'; MV.pts=false; renderMSheet(); renderMarkers(); break;
+    case 'f-full': MV.qfFocus='f-full'; MV.full=!MV.full; renderMSheet(); renderMarkers(); break;
+    case 'f-full-x': MV.qfFocus='f-full'; MV.full=false; renderMSheet(); renderMarkers(); break;
+    case 'f-geo': openGeo('map'); break;
+    case 'f-geo-x': MV.metro.clear(); MV.dist.clear(); renderMSheet(); renderMarkers(); break;
+    case 'd-pts': DF.pts=!DF.pts; wApply('d-pts'); break;
+    case 'd-pts-x': DF.pts=false; wApply('d-pts'); break;
+    case 'd-full': DF.full=!DF.full; wApply('d-full'); break;
+    case 'd-full-x': DF.full=false; wApply('d-full'); break;
+    case 'd-geo': openGeo('detail'); break;
+    case 'd-geo-x': DF.metro.clear(); DF.dist.clear(); wApply('d-geo'); break;
+    case 'd-reset': DF.pts=false; DF.full=false; DF.metro.clear(); DF.dist.clear(); wApply(); break;
+    case 'geo-x': back(); break;
+    case 'geo-reset': GEO.metro.clear(); GEO.dist.clear(); GEO.q=''; renderGeo(); break;
+    case 'geo-show': applyGeo(); back(); break;
     case 'mpick': {
       const L=LABS.find(x=>x.id===MV.sel), r=labFor(L,mapIds());
       const done=()=>{LAB=L; [...cart.keys()].forEach(id=>{if(!labHas(L,id))cart.get(id).on=false;}); back(); toast(`Выбрали ${L.n}`); SC.ev('labpick')};
       done(); // CJM: «Выбрать» ведёт в корзину и для неполного филиала
       break;}
     case 'soon': toast('В этом прототипе раздел не подключён'); break;
-    case 'sort': toast('Сортировка: сначала популярные'); break;
+    case 'sort': sortSheet(); break;
     case 'pdf': toast('Подготовим PDF и откроем «Поделиться»'); break;
     case 'coininfo': toast(`Начислим ${PTS_PER} баллов за каждый анализ после сдачи`); break;
     default: if(a&&a.startsWith('cat:')) go({s:'ctg',c:a.slice(4)});
+      else if(a&&a.startsWith('d-sort:')){DF.sort=a.slice(7); closeSheet(); wApply(); const w=$('#b-where'),s=$('#s-detail'); if(w&&s) s.scrollTo({top:w.offsetTop-150,behavior:'smooth'});}
+      else if(a&&a.startsWith('geo-tab:')){const k=a.slice(8); if(k==='map'){applyGeo(); back(); if(!inCart(cur.id))addCart(cur.id); refresh(); go({s:'map'});} else {GEO.tab=k; GEO.q=''; renderGeo();}}
+      else if(a&&a.startsWith('geo-t:')){const [,tp,n]=a.split(':'); const S=tp==='m'?GEO.metro:GEO.dist, v=decodeURIComponent(n); S.has(v)?S.delete(v):S.add(v); renderGeo();}
   }
 });
 $('#dim').addEventListener('click',e=>{if(e.target.id==='dim') closeSheet()});
@@ -3051,6 +3124,110 @@ window.addEventListener('resize',()=>{if(curScr()==='s-map'){renderMSheet();appl
   window.__chipLock=()=>{lock=Date.now()+700};
 })();
 
+
+/* =================== ФИЛЬТРЫ И СОРТИРОВКА «ГДЕ СДАТЬ» (Figma 1703:77584 «Работа фильтров») =================== */
+const OKI='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="#F3AA00" stroke-width="1.5"/><path d="m5.4 8.1 1.8 1.8 3.4-3.6" stroke="#F3AA00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WGEO=[ // районы и метро карточек «Где сдать» (по WLABS)
+ {d:'Московский',m:['Парк Победы']},{d:'Приморский',m:['Беговая']},{d:'Центральный',m:['Маяковская','Площадь Восстания','Владимирская']},
+ {d:'Кировский',m:['Ленинский проспект']},{d:'Невский',m:['Проспект Большевиков']},{d:'Выборгский',m:['Проспект Просвещения']},
+ {d:'Василеостровский',m:['Василеостровская']},{d:'Петроградский',m:['Петроградская']},{d:'Центральный',m:['Обводный канал','Лиговский проспект']},
+ {d:'Московский',m:['Московская','Парк Победы']}];
+const MCOL={'Парк Победы':'#0078C9','Беговая':'#009A49','Маяковская':'#009A49','Площадь Восстания':'#D6083B','Владимирская':'#D6083B','Ленинский проспект':'#D6083B','Проспект Большевиков':'#EA7125','Проспект Просвещения':'#0078C9','Василеостровская':'#009A49','Петроградская':'#0078C9','Обводный канал':'#702785','Лиговский проспект':'#EA7125','Московская':'#0078C9'};
+PLACES.filter(p=>p.t==='metro').forEach(p=>MCOL[p.n]=p.c);
+const WRATE=[null,null,[4.5,36],[4.8,112],[4.2,18],[4.6,74],[4.9,203],null,[4.3,51],[4.7,129]]; // рейтинг и отзывы, чтобы сортировка была видна
+const WNOPTS=new Set([8,9]); // без оплаты баллами — чтобы фильтр «Оплата баллами» что-то убирал
+LABS.forEach(L=>{L.dist=L.x<750?(L.y<850?'Приморский':'Петроградский'):(L.y<850?'Выборгский':'Калининский')});
+const DF={pts:false,full:false,metro:new Set(),dist:new Set(),sort:'pop'};
+MV.metro=new Set(); MV.dist=new Set();
+const GEO={ctx:'detail',tab:'metro',q:'',metro:new Set(),dist:new Set()};
+const SORTS=[['pop','Популярные'],['price','По цене']];
+const WFREE=new Set(); // бесплатных (ОМС) карточек в выборке нет; правило «бесплатные в конце» заложено
+const geoN=F=>F.metro.size+F.dist.size;
+const geoOk=(F,metros,dist)=>!geoN(F)||metros.some(m=>F.metro.has(m))||F.dist.has(dist);
+const plRev=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'отзыв':a>=2&&a<=4&&(b<12||b>14)?'отзыва':'отзывов')};
+const mParse=s=>/км/.test(s)?parseFloat(s.replace(',','.'))*1000:parseInt(s);
+const WCH={};
+function qfShow(sel,act){const go=()=>{const row=$(sel), f=row&&row.querySelector(`[data-act="${act}"]`); if(!f||!row.clientWidth) return false;
+  const l=f.offsetLeft-row.offsetLeft, r=l+f.offsetWidth+16; if(r>row.scrollLeft+row.clientWidth) row.scrollLeft=r-row.clientWidth; else if(l-16<row.scrollLeft) row.scrollLeft=Math.max(0,l-16); return true};
+  go(); setTimeout(go,60); setTimeout(go,480);}
+function wCards(){return $$('#b-where [data-wcl]').map(h=>h.parentElement).filter(Boolean)}
+function wInit(){
+  const cards=wCards(); if(!cards.length) return;
+  cards.forEach(c=>{const k=+c.querySelector('[data-wcl]').dataset.wcl; c.classList.add('wcard'); c.dataset.k=k; c.dataset.o=k; if(WNOPTS.has(k)) c.dataset.nopts=1;
+    const rt=WRATE[k]; if(rt){const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT); let n; while((n=tw.nextNode())){const v=n.nodeValue.trim(); if(v==='4,5') n.nodeValue=String(rt[0]).replace('.',','); else if(/^\d+ отзыв/.test(v)) n.nodeValue=plRev(rt[1]);}}});
+  const box=cards[0].parentElement; box.classList.add('wbox');
+  const s=$('#b-where [data-act=sort]'); if(!s) return;
+  const row=s.parentElement; row.id='w-qf'; row.classList.add('wqf');
+  if(!WCH.st){const chips=[...row.querySelectorAll('.wfc')], pc=chips.find(x=>/Оплата/.test(x.textContent)), gc=chips.find(x=>/Район/.test(x.textContent));
+    WCH.st=(pc.getAttribute('style')||'').replace(/background-color:[^;]*;?/,'');
+    const lb=[...pc.querySelectorAll('div')].find(d=>d.children.length===0&&/Оплата/.test(d.textContent)); WCH.lb=lb?lb.getAttribute('style'):'';
+    WCH.coin=pc.firstElementChild.outerHTML; WCH.pin=gc?gc.firstElementChild.outerHTML:SV.pin;}
+}
+function wChipsHTML(){
+  const X=`<span class="fx" aria-hidden="true">${FX}</span>`;
+  // без шеврона — переключатель (вкл: крестик); с шевроном — открывает экран «Где», активный с числом мест
+  const c=(act,on,icon,label,geo,badge)=>`<div style="${WCH.st}" class="wfc${on?' on':''}" data-act="${act}" role="button" aria-pressed="${on}">${icon}<div style="${WCH.lb}">${label}</div>${geo?(badge||'')+SV.chevD:(on?X:'')}</div>`;
+  const n=geoN(DF);
+  return c('d-pts',DF.pts,WCH.coin,'Оплата баллами')+c('d-full',DF.full,OKI,'Всё в наличии')+c('d-geo',n>0,WCH.pin,'Где',true,n?`<span class="gbadge">${n}</span>`:'');
+}
+function wMeta(c,ids,id){const k=+c.dataset.k, W=wlab(k), g=WGEO[k];
+  return {c,k,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(W,x)))&&geoOk(DF,g.m,g.d),p:id?labPrice(W,id):0,rt:WRATE[k]?WRATE[k][0]:0,rv:WRATE[k]?WRATE[k][1]:0,dm:mParse(WLABS[k].md),o:+c.dataset.o}}
+function wApply(focus){ if(!focus&&DF.focus){focus=DF.focus;} DF.focus=null;
+  const row=$('#w-qf'); if(row&&WCH.st){const s=row.querySelector('[data-act=sort]'), sl=row.scrollLeft; row.innerHTML=''; row.append(s); row.insertAdjacentHTML('beforeend',wChipsHTML()); row.scrollLeft=sl;
+    if(focus) qfShow('#w-qf',focus);}
+  const cards=wCards(); if(!cards.length) return; const box=cards[0].parentElement;
+  const id=cur&&cur.id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
+  // ТЗ 2.5: «Популярные» — по одному самому популярному филиалу каждой интегрированной сети (по цене), затем остальные интегрированные (по цене),
+  // затем платные обычные клиники (по цене «от»), бесплатные в конце. «По цене» — платные по возрастанию, затем бесплатные.
+  const metas=cards.map(c=>wMeta(c,ids,id));
+  metas.forEach(m=>{const br=WLABS[m.k].brand; m.free=WFREE.has(m.k); m.integ=br!=='rem'; m.br=br;});
+  const top=new Map(); metas.filter(m=>m.integ&&!m.free).forEach(m=>{const t=top.get(m.br); if(!t||m.rv>t.rv||(m.rv===t.rv&&m.p<t.p)) top.set(m.br,m)});
+  const grp=m=>m.free?3:!m.integ?2:([...top.values()].includes(m)?0:1);
+  const S={pop:(a,b)=>grp(a)-grp(b)||a.p-b.p||a.o-b.o, price:(a,b)=>(a.free-b.free)||a.p-b.p||a.o-b.o};
+  const arr=metas.sort(S[DF.sort]||S.pop);
+  const after=cards[cards.length-1].nextSibling; // карточки подряд, в порядке сортировки, на прежнем месте
+  arr.forEach(o=>{box.insertBefore(o.c,after); o.c.classList.toggle('woff',!o.ok)});
+  let em=box.querySelector('.wempty'); const any=arr.some(o=>o.ok);
+  if(!any&&!em){box.insertAdjacentHTML('afterbegin',`<div class="wempty"><b>Нет лабораторий по выбранным фильтрам</b><span>Измените район или метро, или сбросьте фильтры.</span><button class="big wide" data-act="d-reset">Сбросить фильтры</button></div>`)} else if(any&&em) em.remove();
+}
+function sortSheet(){
+  openSheet(`<div class="sbody"><div class="csec" style="border-radius:0 0 24px 24px;padding-top:0;gap:0">
+    <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="sh" style="font-size:22px;line-height:28px;padding-bottom:8px">Сортировка</div>
+    ${SORTS.map(([k,n])=>`<button class="srow" data-act="d-sort:${k}" role="radio" aria-checked="${DF.sort===k}"><span class="rdo${DF.sort===k?' on':''}"></span><span>${n}</span></button>`).join('')}
+  </div></div><div class="sfoot" style="padding-top:0">${hi()}</div>`);
+}
+function openGeo(ctx){
+  GEO.ctx=ctx; const F=ctx==='detail'?DF:MV; GEO.metro=new Set(F.metro); GEO.dist=new Set(F.dist); GEO.q='';
+  GEO.tab=F.dist.size&&!F.metro.size?'dist':'metro'; go({s:'geo'});
+}
+function applyGeo(){const F=GEO.ctx==='detail'?DF:MV; if(F===MV) MV.qfFocus='f-geo'; else DF.focus='d-geo'; F.metro=new Set(GEO.metro); F.dist=new Set(GEO.dist);}
+function geoData(){
+  let pool;
+  if(GEO.ctx==='detail'){const id=stack.length&&stack[stack.length-1].id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
+    pool=WGEO.map((g,k)=>({m:g.m,d:g.d,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(wlab(k),x)))})).filter(o=>o.ok);}
+  else {const ids=mapIds(); pool=LABS.filter(L=>(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0).map(L=>({m:[L.metro],d:L.dist}));}
+  const mc=new Map(), dc=new Map();
+  pool.forEach(o=>{o.m.forEach(m=>mc.set(m,(mc.get(m)||0)+1)); dc.set(o.d,(dc.get(o.d)||0)+1)});
+  GEO.metro.forEach(m=>mc.has(m)||mc.set(m,0)); GEO.dist.forEach(d=>dc.has(d)||dc.set(d,0));
+  const srt=m=>[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ru'));
+  return {metro:srt(mc),dist:srt(dc),n:pool};
+}
+function renderGeo(){
+  const D=geoData(), q=GEO.q.trim().toLowerCase();
+  const sel=[...[...GEO.metro].map(n=>['m',n]),...[...GEO.dist].map(n=>['d',n])];
+  const list=(GEO.tab==='metro'?D.metro:D.dist).filter(([n])=>!q||n.toLowerCase().includes(q));
+  const tabs=[['metro','Метро'],['dist','Район']]; // Figma 2164:90677: «Где» с детальки — как в списке лаб, без таба «Карта»
+  const n=D.n.filter(o=>!sel.length||o.m.some(m=>GEO.metro.has(m))||GEO.dist.has(o.d)).length;
+  $('#geo-body').innerHTML=`
+    <div class="gtop"><label class="gsrch">${SEARCHIC}<input id="geo-q" type="search" placeholder="Метро или район" value="${esc(GEO.q)}" autocomplete="off"></label>
+    ${sel.length?`<div class="gsel">${sel.map(([t,v])=>`<button class="gchip" data-act="geo-t:${t}:${encodeURIComponent(v)}" aria-label="Убрать ${esc(v)}">${t==='m'?`<u style="background:${MCOL[v]||'#999'}"></u>`:''}${esc(v)}<span class="gx">${FX}</span></button>`).join('')}</div>`:''}
+    <div class="gtabs" role="tablist">${tabs.map(([k,v])=>`<button role="tab" aria-selected="${GEO.tab===k}" class="${GEO.tab===k?'on':''}" data-act="geo-tab:${k}">${v}</button>`).join('')}</div></div>
+    <div class="glist">${list.length?list.map(([v,c])=>{const on=(GEO.tab==='metro'?GEO.metro:GEO.dist).has(v);return `<button class="grow" data-act="geo-t:${GEO.tab==='metro'?'m':'d'}:${encodeURIComponent(v)}" role="checkbox" aria-checked="${on}">${GEO.tab==='metro'?`<u style="background:${MCOL[v]||'#999'}"></u>`:''}<span class="gn">${esc(v)} <i>(${c})</i></span><b class="gck${on?' on':''}"></b></button>`}).join(''):`<div class="gempty">Ничего не нашли по запросу «${esc(GEO.q)}»</div>`}</div>`;
+  $('#geo-foot').innerHTML=`<button class="big gshow" data-act="geo-show" ${n?'':'disabled'}>${n?'Показать':'Нет лабораторий'}</button>${hi()}`;
+  const inp=$('#geo-q'); inp.addEventListener('input',()=>{GEO.q=inp.value; const p=inp.selectionStart; renderGeo(); const i2=$('#geo-q'); i2.focus(); i2.setSelectionRange(p,p);});
+}
+
 /* start: #analyses, #cat-<id> (категория), #all/#find (поиск по анализам), #search (общий поиск), #cart, #map, #lab, #pat, #res, #ok,
    #clinic (клиника с анализом), #clinic-lab (лаборатория), #orders (Мои записи), #order (детали заказа) */
 const start=(location.hash||'').slice(1);
@@ -3074,8 +3251,11 @@ else if(/^clinic(-lab)?$/.test(start)){ // деталька клиники с а
   const fe='hormones-03', wk=WLABS.findIndex(w=>w.brand==='rem'); // контекст макетов 619:20514 — пролактин
   go({s:'an',q:''});go({s:'detail',id:fe});go(start==='free'?clView('poly',fe):start==='clinic'?clView('w'+wk,fe):clView('kush',fe));}
 else if(start==='orders') resetTo({s:'orders'});
+else if(start==='where'){cur=null; go({s:'detail',id:(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id}); requestAnimationFrame(()=>{const s=$('#s-detail'),w=$('#b-where'); if(s&&w) s.scrollTop=w.offsetTop-150;});}
+else if(start==='geomap'){cur=null; const f=(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id; go({s:'detail',id:f}); addCart(f); go({s:'map'});}
 else if(start==='order'){resetTo({s:'orders'});go({s:'order',i:0});}
 NOANIM=false;
+
 /* =================== РЕЖИМ «СЦЕНАРИИ ДЛЯ ПОКАЗА» (по CJM 439:109448, стрелки 604:13254) =================== */
 (function(){
   const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};

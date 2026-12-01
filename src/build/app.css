@@ -1067,3 +1067,46 @@ button.mo-ln{text-decoration:none}
 .cl-ftr .big.wide{width:100%;max-width:none}
 #fail-pts{color:var(--warn-fg)}
 .showall>*:last-child{transform:none!important;rotate:none!important}.showall>*:last-child *{transform:none!important;rotate:none!important}
+
+/* ---- фильтры «Где сдать» (Figma 1703:77584) ---- */
+.wqf{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px;width:calc(100% + 32px)!important;box-sizing:border-box}
+.wqf::-webkit-scrollbar{display:none}
+.wqf>*{flex-shrink:0}
+.wfc{background:var(--base)}
+.gbadge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:16px;display:inline-flex;align-items:center;justify-content:center;margin-left:2px;box-sizing:border-box}
+.wempty{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:32px;outline:1px solid var(--border);outline-offset:-1px;text-align:center;align-items:center;width:100%;box-sizing:border-box}
+.wempty b{font-size:16px;line-height:20px}.wempty span{font-size:14px;line-height:20px;color:var(--light)}.wempty .big{margin-top:8px}
+.srow{display:flex;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--border);font-size:16px;font-weight:500;line-height:20px;text-align:left;width:100%}
+.srow:last-child{border-bottom:0}
+.rdo{width:22px;height:22px;border-radius:50%;border:2px solid var(--accent);flex-shrink:0;box-sizing:border-box}
+.rdo.on{background:radial-gradient(circle,#fff 0 3.5px,var(--accent) 4px)}
+#s-geo{background:var(--base);display:flex;flex-direction:column}
+#s-geo[hidden]{display:none}
+.gres{position:absolute;right:16px;top:0;height:44px;padding:0 16px;border-radius:22px;background:var(--glass);box-shadow:0 0 0 1px var(--border) inset;color:var(--accent);font-size:16px;font-weight:600}
+.gtop{position:sticky;top:0;background:var(--base);z-index:2;padding:4px 16px 0;display:flex;flex-direction:column;gap:12px}
+.gsrch{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:16px;box-shadow:0 0 0 1px var(--border) inset;color:var(--light)}
+.gsrch input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0}
+.gsrch input::placeholder{color:var(--light)}
+.gsrch input::-webkit-search-cancel-button{display:none}
+.gsel{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.gsel::-webkit-scrollbar{display:none}
+.gchip{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 16px;border-radius:18px;background:color-mix(in srgb,var(--ink) 6%,var(--base));font-size:15px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.gchip u,.grow u{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.gx{display:flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 14%,var(--base));color:var(--light)}
+.gx svg{width:12px;height:12px}
+.gtabs{display:flex;margin:0 -16px;border-bottom:1px solid var(--border)}
+.gtabs button{flex:1;height:40px;font-size:15px;font-weight:600;color:var(--light);border-bottom:2px solid transparent;margin-bottom:-1px}
+.gtabs button.on{color:var(--ink);border-color:var(--accent)}
+.glist{display:flex;flex-direction:column;padding:0 16px 16px}
+.grow{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--border);text-align:left;width:100%;font-size:16px;line-height:20px;font-weight:500}
+.grow .gn{flex:1}.grow i{font-style:normal;color:var(--light)}
+.gck{width:22px;height:22px;border-radius:6px;border:2px solid var(--accent);flex-shrink:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.gck.on{background:var(--accent)}
+.gck.on::after{content:'';width:10px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.gempty{padding:32px 0;text-align:center;color:var(--light);font-size:15px}
+.gfoot{position:sticky;bottom:0;margin-top:auto;padding:12px 16px 0;background:linear-gradient(to top,var(--base) 75%,transparent);z-index:3;display:flex;flex-direction:column;align-items:center}
+.gshow{background:var(--yellow)!important;color:#fff!important}
+.wcard.woff{display:none!important}
+.wqf .wfc>div{font-size:14px!important;font-weight:600!important;line-height:16px!important}.wqf .wfc{padding:7px 10px!important;gap:4px!important}
+.gtabs button{display:flex;align-items:center;justify-content:center}
+
