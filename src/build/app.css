@@ -1110,3 +1110,13 @@ button.mo-ln{text-decoration:none}
 .wqf .wfc>div{font-size:14px!important;font-weight:600!important;line-height:16px!important}.wqf .wfc{padding:7px 10px!important;gap:4px!important}
 .gtabs button{display:flex;align-items:center;justify-content:center}
 
+
+/* «Мои записи», мелочи по 676:36719 / 676:28966 (01.12) */
+.mo-again .t{white-space:nowrap}.mo-again .r{padding:0 18px}
+.mo-doc{font-weight:500}
+.mo-sub.ic>svg{position:static;width:16px;height:16px}
+.mo-sub.ic>span{flex:1;min-width:0}
+.mo-pl .mt{font-weight:400}
+.mo-prep{gap:10px;padding:10px 12px}
+.mo-prep .im{width:44px;height:44px;border-radius:50%;background-color:var(--brand-tint);background-size:34px}
+.mo-prep b{white-space:nowrap}

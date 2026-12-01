@@ -4,7 +4,7 @@
 const MON=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 const dPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
 const MOS=[ // статусы из макета, порядок как в секции 676:27687
-  ['new','Оформляем заказ'],['wait','Ожидает сдачи'],['today','Ожидает сдачи: сдать сегодня'],['work','Анализы в работе'],['part','Часть результатов готова'],['done','Результаты готовы'],
+  ['new','Оформляем заказ'],['wait','Ожидает сдачи'],['expired','Срок сдачи истёк'],['work','Анализы в работе'],['part','Часть результатов готова'],['done','Результаты готовы'],
   ['nores','Анализы готовы без результатов (нет согласия)'],['cancelling','Отменяем заказ'],['cancelled','Заказ отменён'],['rejected','Лаборатория не приняла заказ']];
 const MOI={
   load:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5"/></svg>',
@@ -47,13 +47,13 @@ const moHrs=o=>(o.lab.hours&&o.lab.hours[0]||'—19:30').split('—')[1];
 const moYear=d=>`${MON(d)} ${d.getFullYear()}, 16:00`;
 function moChip(o){
   const s=moSt(o), n=o.ids.length;
-  const m={new:['c-gray',MOI.load,'Оформляем заказ'],wait:['c-blue',MOI.clock,'Ожидает сдачи'],today:['c-blue',MOI.clock,'Ожидает сдачи'],work:['c-blue',MOI.clock,'Анализы в работе'],
+  const m={new:['c-gray',MOI.load,'Оформляем заказ'],wait:['c-blue',MOI.clock,'Ожидает сдачи'],expired:['c-red',MOI.ban,'Срок сдачи истёк'],work:['c-blue',MOI.clock,'Анализы в работе'],
     part:['c-green',MOI.check,`Часть результатов готова (${moReady(o)}/${n})`],done:['c-greenf',MOI.check,'Результаты готовы'],nores:['c-greenf',MOI.check,'Заказ выполнен'],
     partial:['c-greenf',MOI.check,`Заказ выполнен частично (${n-1}/${n})`],cancelling:['c-orange',MOI.load,'Отменяем заказ'],cancelled:['c-red',MOI.ban,'Заказ отменён'],rejected:['c-red',MOI.ban,'Лаборатория не приняла заказ']}[s];
   return `<span class="mo-chip ${m[0]}">${m[1]}${m[2]}</span>`;
 }
 const moRefund=o=>moSt(o)==='partial'?moPrice1(o,o.ids[o.ids.length-1]):o.total;
-const moRefundTx=o=>`<p class="mo-sub sm">Вернули ${fmt(moRefund(o))} на карту •• ${o.card}<br>Деньги придут в течение 10 рабочих дней. Чек вернём на email.</p>`;
+const moRefundTx=(o,v)=>`<p class="mo-sub sm">${v||'Вернули'} ${fmt(moRefund(o))} на карту •• ${o.card}<br>Деньги придут в течение 10 рабочих дней. Чек вернём на email.</p>`;
 function moPrice(o){
   return `<div class="mo-price"><span class="paid">${fmt(o.total)}</span>${o.pts?`<s>${fmt(o.full)}</s><span class="pp">${SV.coinY}−${o.pts} баллов</span>`:''}</div>`;
 }
@@ -63,8 +63,8 @@ const COIN_O='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke
 const moPts=o=>moCancelled(moSt(o))?(o.pts?`<div class="mo-plq p-green">${MOI.checkC}<div><b>${o.pts} ${SV.coinY} баллов возвращены на ваш баланс</b></div></div>`:'')
   :(o.pts?`<div class="mo-plq p-yellow">${COIN_O}<div><b>Оплачено частично ${SV.coinY} баллами</b></div></div>`:'');
 const moWaitPlq=o=>moPlq('p-blue',MOI.clock,`Осталось ${moLeft(o)} ${plural(moLeft(o),'день','дня','дней')} для сдачи`,`Последний день — ${MON(moLast(o))}`);
-const moTodayPlq=o=>moPlq('p-green',MOI.info,'Сдать можно сегодня',`Забор до ${moHrs(o)}`);
-const moCancelReq=o=>moPlq('p-orange',MOI.clock,'Отправили запрос в лабораторию',`Как только лаборатория подтвердит отмену, вернём ${fmt(o.total)} на карту •• ${o.card}.`);
+const moLastTx=o=>`<p class="mo-sub sm">Последний день — ${MON(moLast(o))}</p>`; // Figma 676:35242, 689:40236
+const moCancelTx=o=>`<p class="mo-sub sm">Отправили запрос в лабораторию<br>Как только лаборатория подтвердит отмену, вернём ${fmt(o.total)} на карту •• ${o.card}.</p>`; // 676:36373, 689:41789
 function moLab(o,k){
   const L=o.lab;
   return `<div class="mo-lab"><button class="mo-ln" data-moclinic="${k}">${esc(L.n)}</button>
@@ -75,7 +75,7 @@ const moPrep=k=>`<button class="mo-prep" data-moprep="${k}"><span class="im" sty
 const moMeta=o=>`<div class="mo-meta"><div><b>Пациент:</b> ${esc(o.patient)}</div><div><b>Запись:</b> от ${esc(o.created)}</div><div><b>ID записи:</b> ${o.no} <button class="mo-cp" data-act="mo-copy" aria-label="Скопировать">${MOI.copy}</button></div></div>`;
 /* информер баллов (Coin-banner): 50 за каждый выполненный анализ, при отмене — 0 */
 function moCoin(o){
-  const s=moSt(o), cnc=moCancelled(s)||s==='cancelling';
+  const s=moSt(o), cnc=moCancelled(s)||s==='cancelling'||s==='expired'; // в 1703:77323 «начислены 200» — похоже на копию из «в работе», за несданный заказ баллы не начисляем
   const n=cnc?0:(s==='partial'?o.ids.length-1:o.ids.length)*PTS_PER;
   return `<div class="mo-coin"><span>${cnc?'Баллы не начислены, так как запись отменена.':'За эту запись вам начислены баллы.'}</span><b>${fmt0(n)}${SV.coinY}</b></div>`;
 }
@@ -83,10 +83,11 @@ const moName=id=>({'general-01':'Клинический анализ крови 
 function moCard(o,k){
   const s=moSt(o);
   const sub=s==='new'?'<p class="mo-sub sm">Оплата прошла. Дождитесь подтверждения лаборатории перед визитом</p>'
+    :s==='wait'?moLastTx(o):s==='cancelling'?moCancelTx(o):s==='expired'?moRefundTx(o,'Возвращаем')
     :(moCancelled(s)||s==='partial')?moRefundTx(o):'';
-  const plq=[moPts(o), s==='wait'?moWaitPlq(o):s==='today'?moTodayPlq(o):s==='cancelling'?moCancelReq(o):''].join('');
+  const plq=moPts(o);
   const open=MO.more[k], shown=open?o.ids:o.ids.slice(0,4), rest=o.ids.length-4; // Figma: 4 анализа и «Ещё N»
-  const coin=['new','wait','today'].includes(s)?'':moCoin(o);
+  const coin=['new','wait','expired'].includes(s)?'':moCoin(o); // Figma 1703:77158: у «Срок сдачи истёк» инфобокса баллов нет
   return `<article class="mo-card" data-ordopen="${k}">
     <div class="mo-top">${moChip(o)}<span class="mo-chev">${MOI.chevR}</span></div>${sub}
     ${moTitle(o)}
@@ -131,15 +132,15 @@ function renderOrders(){
 function moTopPlaque(o){
   const s=moSt(o), rd=moReady(o), n=o.ids.length;
   if(s==='new') return `<div class="mo-plq p-gray">${MOI.clock}<div><b>Оформляем заказ</b></div></div><p class="mo-sub sm">Оплата прошла. Дождитесь подтверждения лаборатории перед визитом</p>`;
-  if(s==='wait') return moWaitPlq(o);
-  if(s==='today') return moTodayPlq(o);
+  if(s==='wait') return moPlq('p-blue',MOI.clock,'Ожидает сдачи','')+moLastTx(o);
+  if(s==='expired') return moPlq('p-red',MOI.ban,'Срок сдачи истёк','')+moRefundTx(o,'Вернем');
   if(s==='work') return moPlq('p-blue',MOI.clock,'Анализы в работе','');
   if(s==='part') return moPlq('p-green',MOI.check,`Часть результатов готова (${rd}/${n})`,'');
   if(s==='done') return moPlq('p-green',MOI.check,'Результаты готовы','');
-  if(s==='nores') return moPlq('p-green',MOI.check,'Заказ выполнен',''); // в макете 719:22046 «Результаты готовы» — вопрос к макету
-  if(s==='cancelling') return moPlq('p-orange',MOI.clock,'Отменяем заказ','')+`<p class="mo-sub sm"><b>Отправили запрос в лабораторию</b><br>Как только лаборатория подтвердит отмену, вернём ${fmt(o.total)} на карту •• ${o.card}.</p>`;
-  if(s==='cancelled') return moPlq('p-red',MOI.ban,`${moYear(new Date())} (отменена)`,'')+moRefundTx(o);
-  if(s==='rejected') return moPlq('p-red',MOI.ban,`${moYear(new Date())} (Лаборатория не приняла заказ)`,'')+moRefundTx(o);
+  if(s==='nores') return moPlq('p-green',MOI.check,'Заказ выполнен',''); // 719:22046
+  if(s==='cancelling') return moPlq('p-orange',MOI.clock,'Отменяем заказ','')+moCancelTx(o);
+  if(s==='cancelled') return moPlq('p-red',MOI.ban,'Заказ отменён','')+moRefundTx(o);
+  if(s==='rejected') return moPlq('p-red',MOI.ban,'Лаборатория не приняла заказ','')+moRefundTx(o);
   return '';
 }
 function moRow(o,id,k){
@@ -152,7 +153,7 @@ function renderOrder(){
   const k=cur.i, o=ORDERS[k], s=moSt(o);
   const map=o.lab===KUSH?`<div class="mo-map" style="background-image:url(${CLIMG['m-invitro']})"></div>`:`<div class="mo-map gen"><div class="mapw" style="transform:translate(-${Math.max(0,o.lab.x*.8-170)}px,-${Math.max(0,o.lab.y*.8-48)}px) scale(.8)"></div><i class="cl-mpin"></i></div>`;
   const nores=s==='nores'?`<div class="mo-plq p-gray info">${MOI.info}<div><b>Результаты не пришли в приложение НаПоправку</b><span>При заказе вы не дали согласие на их передачу. Результаты в лаборатории ${esc(o.lab.brand.k==='inv'?'Инвитро':o.lab.brand.n)}.</span><button class="mo-howres" data-act="mo-howres">Как получить результаты${MOI.chev16}</button></div></div>`:'';
-  const canCancel=['new','wait','today','work'].includes(s); // Figma: «Отменить запись» до готовности результатов
+  const canCancel=['new','wait'].includes(s); // Figma 676:38380, 689:40236 — есть; 748:22738 «в работе» и 1703:77323 «срок истёк» — нет
   $('#mo-dbody').innerHTML=`<div class="mo-d">
     ${moTopPlaque(o)}
     ${moTitle(o)}
