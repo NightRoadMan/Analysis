@@ -843,7 +843,7 @@ function renderMap(fresh){
     MV.card=false;MV.searching=false;
     if(!MV.inited){MV.inited=true;MV.sel=LAB?LAB.id:null;MV.s=LAB?0.9:0.55;}
     if(LAB) MV.sel=LAB.id;
-    MV.sheet='peek';
+    MV.sheet='half'; // 439:110224: при открытии список приоткрыт, при взаимодействии с картой прячется
     requestAnimationFrame(()=>{const L=LABS.find(x=>x.id===MV.sel)||LABS[0];centerOn(L.x,L.y);renderMSheet();});
   }
   renderMSheet(); applyView();
@@ -858,7 +858,9 @@ function selectLab(id,card=true){
   }
   centerOn(L.x,L.y,Math.max(MV.s,0.8));
 }
+function mapTouch(){if(MV.sheet==='half'&&!MV.card&&!MV.searching)setSheet('peek')}
 function zoomAt(f,cx,cy){
+  mapTouch();
   const s0=MV.s, s1=Math.min(1.7,Math.max(0.36,s0*f)); if(s1===s0) return;
   cx=cx??vpW()/2; cy=cy??(HDR+visibleH())/2;
   const wx=(cx-MV.x)/s0, wy=(cy-MV.y)/s0; MV.s=s1; MV.x=cx-wx*s1; MV.y=cy-wy*s1; clampView(); applyView(); if(s1>s0)SC.ev('zoom');
@@ -903,15 +905,15 @@ function openBrandSheet(){
   vp.addEventListener('pointermove',e=>{
     if(!pts.has(e.pointerId)||!start) return; if(e.pointerType==='mouse'&&!e.buttons){moved=true;end(e);return} pts.set(e.pointerId,[e.clientX,e.clientY]);
     const P=[...pts.values()];
-    if(P.length===1&&start.p.length===1){const dx=P[0][0]-start.p[0][0],dy=P[0][1]-start.p[0][1]; if(!moved&&Math.hypot(dx,dy)>5){moved=true;vp.classList.add('drag')} if(moved){MV.x=start.x+dx;MV.y=start.y+dy;clampView();applyView();}}
+    if(P.length===1&&start.p.length===1){const dx=P[0][0]-start.p[0][0],dy=P[0][1]-start.p[0][1]; if(!moved&&Math.hypot(dx,dy)>5){moved=true;vp.classList.add('drag');mapTouch()} if(moved){MV.x=start.x+dx;MV.y=start.y+dy;clampView();applyView();}}
     else if(P.length>=2&&start.p.length>=2){
       const d0=Math.hypot(start.p[0][0]-start.p[1][0],start.p[0][1]-start.p[1][1]), d1=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]);
       const r=vp.getBoundingClientRect(), cx=(P[0][0]+P[1][0])/2-r.left, cy=(P[0][1]+P[1][1])/2-r.top;
       const s1=Math.min(1.7,Math.max(0.36,start.s*d1/d0)); const wx=(cx-start.x)/start.s, wy=(cy-start.y)/start.s;
-      MV.s=s1; MV.x=cx-wx*s1; MV.y=cy-wy*s1; clampView(); applyView(); moved=true;
+      if(!moved)mapTouch(); MV.s=s1; MV.x=cx-wx*s1; MV.y=cy-wy*s1; clampView(); applyView(); moved=true;
     }
   });
-  const end=e=>{pts.delete(e.pointerId); if(pts.size<2&&start&&start.p.length>=2){start=null;pts.clear()} if(!pts.size){vp.classList.remove('drag'); if(!moved&&start&&!e.target.closest('.mk')){ if(MV.card){MV.card=false;renderMSheet();renderMarkers();} else if(MV.searching){MV.searching=false;renderMSheet();} } start=null;}};
+  const end=e=>{pts.delete(e.pointerId); if(pts.size<2&&start&&start.p.length>=2){start=null;pts.clear()} if(!pts.size){vp.classList.remove('drag'); if(!moved&&start&&!e.target.closest('.mk')){ if(MV.card){MV.card=false;renderMSheet();renderMarkers();} else if(MV.searching){MV.searching=false;renderMSheet();} else mapTouch(); } start=null;}};
   vp.addEventListener('pointerup',end); vp.addEventListener('pointercancel',end); vp.addEventListener('lostpointercapture',e=>{if(pts.has(e.pointerId)){moved=true;end(e)}}); vp.addEventListener('dragstart',e=>e.preventDefault());
   vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   // sheet drag between peek / half / full
