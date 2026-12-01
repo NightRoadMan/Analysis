@@ -1263,3 +1263,16 @@ button.mo-ln{text-decoration:none}
 .pblk.pl{align-self:flex-start}
 .mtag{white-space:normal;height:auto;min-height:24px;padding:4px 8px;border-radius:16px}
 .ppin.me{background:#E8473F!important}
+/* метки по 4696:61734 / 4690:60795 */
+.mk .b{border-radius:16px;padding:6px 12px;border-width:2px}
+.mk b{line-height:16px}
+.mk span{line-height:16px}
+.mk i{width:16px;height:8px;margin-top:-2px}
+.mk.cl .b{padding:4px 12px 4px 4px;border-radius:24px;gap:4px}
+.mk.cl .b u{width:20px;height:20px;line-height:20px;font-size:14px;font-weight:600;color:#61B7C6}
+.mk.cl.p .b u{color:var(--mk-p-fg)}
+.lab .lrt{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:500;line-height:18px;color:var(--ink)}
+.lab .lrt i{width:3px;height:3px;border-radius:50%;background:#929297;margin:0 2px}
+.mtag{white-space:nowrap;height:24px;padding:0 8px;text-overflow:ellipsis}
+.tot.pl span:first-child,.tot.pl .pr b{font-size:16px;font-weight:600}
+.mtag>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
