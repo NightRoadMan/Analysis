@@ -831,7 +831,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mo-plqs{display:flex;flex-direction:column;gap:8px}
 .mo-plq{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:12px;font-size:14px;line-height:20px}
 .mo-plq>svg{flex-shrink:0;margin-top:2px}
-.mo-plq b{display:flex;align-items:center;gap:4px;font-weight:600}
+.mo-plq b{display:block;font-weight:600}
+.mo-plq b svg{display:inline-block;vertical-align:-3px;margin:0 2px}
 .mo-plq b svg{width:16px;height:16px}
 .mo-plq span{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--soft);margin-top:2px}
 .mo-plq.p-yellow{background:var(--mo-yellow);color:var(--accent);align-items:center}
@@ -1236,6 +1237,14 @@ button.mo-ln{text-decoration:none}
 .qf button.on,.wfc.on{background:var(--base)!important;outline-width:2px!important;outline-offset:-2px!important}
 .rxc.wide{width:100%;flex:none;box-sizing:border-box}
 .rxw>.rxc,.rxw>.rx2{align-self:stretch}
+
+/* «Мои записи»: врач и «Неизвестен» по 676:36928 */
+.mo-chip.c-teal{background:#E6F4F6;color:#31858C}
+.mo-doc b{font-weight:500}
+.mo-ii{display:inline-flex;vertical-align:-3px}.mo-ii svg{width:16px;height:16px}
+/* Отзывы 620:23701: «Заблокировано / Нерелевантно» с числом справа, над ними разделитель */
+.cl-blk{border-top:1px solid var(--line);padding-top:8px}
+.cl-blk>div{display:flex;justify-content:space-between;gap:8px}.cl-blk b{color:var(--ink);font-weight:600}
 
 </style>
 </head>
@@ -2004,7 +2013,7 @@ const LABS=(function(){
 function labHas(L,id){return L.cov>=1||(L.always&&L.always.has(id))||rnd(L.id+'|'+id)<L.cov}
 function labPrice(L,id){if(L.px){const p=pxOf(L,id);if(p!=null)return p} return L.w?r10(items[id].price*L.f):r10(items[id].price*L.f*(.92+rnd(id+L.id)*.16))}
 /* филиалы из карточек «Где сдать» на детальке: выбор филиала прямо оттуда (ТЗ 2.6) */
-function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRANDS.find(b=>b.k===w.brand)||BRANDS[0],n:w.n,a:w.a,metro:w.metro,mc:w.mc,md:w.md,rate:'4,5',rev:36,cov:w.brand==='gem'?.55:1,f:w.base/CLINIC_BASE,pts:true,hours:['7:30—19:00','8:00—14:00']}}
+function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRANDS.find(b=>b.k===w.brand)||BRANDS[0],n:w.n,a:w.a,metro:w.metro,mc:w.mc,md:w.md,rate:(()=>{try{const t=WRATE[k];return t?String(t[0]).replace('.',','):'4,5'}catch(e){return '4,5'}})(),rev:(()=>{try{const t=WRATE[k];return t?t[1]:36}catch(e){return 36}})(),cov:w.brand==='gem'?.55:1,f:w.base/CLINIC_BASE,pts:true,hours:['7:30—19:30','8:00—14:00']}}
 const PIN_W='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 function updWhere(){ // вариант A: «В корзине» у выбранного филиала, «Сдать здесь» у остальных, пока анализ в корзине
   const id=cur&&cur.id; if(!id) return;
@@ -2506,7 +2515,7 @@ const KUSH={blood:250,id:'kush',w:1,x:MC[0]+40,y:MC[1]-60,brand:BRANDS[0],n:'И�
 const pxOf=(L,id)=>{if(!L.px)return null;const n=items[id].name;const k=Object.keys(L.px).find(x=>n.startsWith(x));return k?L.px[k]:null};
 const CLW={}; const clW=k=>CLW[k]||(CLW[k]=wlab(k));
 const CLREV=[
-  {n:'Софья',d:'12.11.2026',s:4,badge:'После записи',av:'a1',svc:'Пролактин, общий анализ крови',an:['Пролактин','Клинический анализ крови','Общий анализ крови','Ферритин'],t:'Сдавала анализы по направлению эндокринолога. Записалась онлайн, в процедурном приняли без очереди, кровь взяли быстро и почти безболезненно. Результаты пришли на почту на следующий день, с нормами и понятными пометками.',c:3,l:1},
+  {n:'Софья',d:'12.11.2026',s:4,badge:'После записи',av:'a1',svc:'Пролактин, общий анализ крови',an:['Пролактин','Клинический анализ крови','Общий анализ крови','Ферритин'],t:'Сдавала пролактин и общий анализ крови по направлению эндокринолога. Записалась онлайн, в процедурном приняли без очереди, кровь взяли быстро и почти безболезненно. Результаты пришли на почту на следующий день, с нормами и понятными пометками, что выше или ниже нормы.',c:3,l:1},
   {n:'Александра М.',d:'10.11.2026',s:4,badge:'Проверен модератором',av:'a2',ref:'place',an:['Гликированный','Холестерин','Креатинин','Глюкоза'],t:'Сдавала чекап: гликированный гемоглобин, холестерин и креатинин. Администратор заранее напомнила прийти натощак и спросила, какие лекарства принимаю. Медсестра очень аккуратная, синяка не осталось.',c:0,l:0},
   {n:'Евгения',d:'28.10.2026',s:4,badge:'После записи',av:'a3',ref:'doc',an:[],t:'Была на приёме у терапевта, всё объяснил, назначил обследование. Записывалась через приложение, перенос времени прошёл без проблем.',c:0,l:2}
 ];
@@ -2518,7 +2527,9 @@ function clPlace(src){
   const kushB=L===KUSH?{rate:'5.0',rcount:'1 оценка'}:L.brand.k==='rem'?{}:{ /* Рэмси — рейтинг из макета 620:22245 */rate:L.rate?String(L.rate).replace(',','.'):B.rate,rcount:L.rev?`${L.rev} ${plural(L.rev,'отзыв','отзыва','отзывов')}`:B.rcount};
   const a=String(L.a).replace(/^г\. Санкт-Петербург, /,'');
   const st=L.n.replace(/^\S+\s+/,''); // «на Кушелевской дороге»
-  const own=(L.brand.k==='inv'&&L!==KUSH)?{hero:null,map:null}:{}; // фото и карта Кушелевской — только у неё
+  const own=(L.brand.k==='inv'&&L!==KUSH)?{hero:null,map:null}:{};
+  const hf=h=>h.split('—').map(x=>x.padStart(5,'0')).join(' – ');
+  if(L.w&&L.hours&&String(L.id).startsWith('w')&&L.brand.k!=='rem'){own.today=own.wd=hf(L.hours[0]);own.we=hf(L.hours[1])} // фото и карта Кушелевской — только у неё
   return Object.assign({key:src,L,name:L.n,addr:a,metro:L.metro,mc:L.mc,md:L.md},B,kushB,own,{about:B.about.replace('@@ST@@',st)});
 }
 const CL={src:null,ctx:null,tab:'info',only:false,q:'',more:false};
@@ -2567,7 +2578,7 @@ function clInfo(P){
    <div class="cl-ch">Контакты</div>
    <div class="cl-ct">${CLSV(CLP.phone,'#F3AA00')}<div class="b"><div class="h">Телефон</div><div class="s ink">${P.phone}<button class="cl-lnk" data-act="cl-call">позвонить</button></div></div></div>
    <div class="cl-ct">${CLSV(CLP.home,'#F3AA00')}<div class="b"><div class="h">${esc(P.addr)}</div><div class="s">${esc(P.sched)}</div></div></div>
-   <div class="cl-ct">${CLSV(CLP.cal,'#F3AA00')}<div class="b"><div class="h"><span>Сегодня</span><span>${P.today}</span></div><div class="s g"><span>Пн – пт</span><span>${P.wd}</span></div><div class="s g"><span>Сб – вс</span><span>${P.we}</span></div></div></div>
+   <div class="cl-ct">${CLSV(CLP.cal,'#F3AA00')}<div class="b"><div class="h"><span>Сегодня</span><span>${P.today}</span></div><div class="s g"><span>Пн – пт</span><span>${P.wd}</span></div><div class="s g"><span>Сб - вс</span><span>${P.we}</span></div></div></div>
    <div class="cl-ct">${CLSV(CLP.compass,'#F3AA00')}<div class="b"><div class="h">Ближайшие станции</div><div class="cl-station"><i style="background:${P.mc}"></i>${esc(P.metro)} (${P.md})</div></div></div>
    <div class="cl-ct" style="border-bottom:0">${CLSV(CLP.pin,'#F3AA00')}<div class="b"><div class="h">На карте</div></div></div>
    ${map}
@@ -2619,7 +2630,7 @@ function clReviews(P){
   const top=`<div class="cl-rtop"><div class="q">Оцените ${lab?'лабораторию':'клинику'}</div><div class="st">${CLSTAR('var(--brand-tint)').repeat(5)}</div>
    <button class="cl-wr" data-act="soon">Написать отзыв<span class="sep"></span>${SV.coinY}+20</button>
    <div class="cl-how">${CLSV(CLP.shield,'#F3AA00',22)}Как мы проверяем отзывы?</div>
-   <div class="cl-rgrid"><div><div style="font-weight:600;font-size:13px;line-height:16px">Рейтинг по отзывам пользователей</div><div class="big">${P.rate}</div><div class="cl-stars" style="font-size:20px">★★★★★</div><div style="font-size:12px;color:var(--light)">${P.rcount}</div><div class="cl-blk"><span>Заблокировано — 10</span><span>Нерелевантно — 0</span></div></div>
+   <div class="cl-rgrid"><div><div style="font-weight:600;font-size:13px;line-height:16px">Рейтинг по отзывам пользователей</div><div class="big">${P.rate}</div><div class="cl-stars" style="font-size:20px">★★★★★</div><div style="font-size:12px;color:var(--light)">${P.rcount}</div><div class="cl-blk"><div><span>Заблокировано</span><b>10</b></div><div><span>Нерелевантно</span><b>0</b></div></div></div>
    <div class="cl-bar">${bars.map(b=>`<div><span>${b[0]}</span><em>${lab?(b[0]==='Отлично'?1:0):b[1]}</em></div><i><u style="width:${lab?(b[0]==='Отлично'?100:0):b[2]*100}%"></u></i>`).join('')}</div></div>
    <div class="cl-chips"><span class="on">Все</span><span>5 ★</span><span>4 ★</span><span>3 ★</span><span>2 ★</span><span>1 ★</span></div>
    <div style="font-weight:600;font-size:14px">Сортировать:</div><div class="cl-chips" style="margin-top:-8px"><span class="on">По дате</span><span>Сначала с текстом</span></div></div>`;
@@ -2793,7 +2804,7 @@ const moName=id=>({'general-01':'Клинический анализ крови 
 function moCard(o,k){
   const s=moSt(o);
   const sub=s==='new'?'<p class="mo-sub sm">Оплата прошла. Дождитесь подтверждения лаборатории перед визитом</p>'
-    :s==='wait'?moLastTx(o):s==='cancelling'?moCancelTx(o):s==='expired'?moRefundTx(o,'Возвращаем')
+    :s==='wait'?moLastTx(o):s==='cancelling'?moCancelTx(o):s==='expired'?moRefundTx(o,'Вернем')
     :(moCancelled(s)||s==='partial')?moRefundTx(o):'';
   const plq=moPts(o);
   const open=MO.more[k], shown=open?o.ids:o.ids.slice(0,4), rest=o.ids.length-4; // Figma: 4 анализа и «Ещё N»
@@ -2825,10 +2836,10 @@ function moDoctorCards(){
     <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>${doc}
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_ACTS(0)}${DOC_AGAIN}${DOC_META}</article>
   <article class="mo-card"><div class="mo-top"><span class="mo-chip c-red">${MOI.ban}31 октября 2023, 09:00 (отменена)</span><span class="mo-chev">${MOI.chevR}</span></div>
-    <div class="mo-tp"><b>МРТ головного мозга</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>
+    <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_AGAIN}${DOC_META}</article>
-  <article class="mo-card"><div class="mo-top"><span class="mo-chip c-gray">${MOI.help}Неизвестен</span><span class="mo-chev">${MOI.chevR}</span></div>
-    <p class="mo-sub sm ic">${MOI.info}<span>После подтверждения записи по телефону, можете спокойно ехать на приём</span></p>
+  <article class="mo-card"><div class="mo-top"><span class="mo-chip c-teal">${MOI.help}Неизвестен</span><span class="mo-chev">${MOI.chevR}</span></div>
+    <p class="mo-sub sm">После подтверждения записи по телефону, можете спокойно ехать на приём <span class="mo-ii">${MOI.info}</span></p>
     <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>${doc}
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_ACTS(2)}${DOC_AGAIN}${DOC_META}</article>`;
 }
@@ -2874,7 +2885,7 @@ function renderOrder(){
     ${moCoin(o)}
     <div class="mo-mapw">${map}<button class="mo-route" data-act="mo-route">${MOI.route}Построить маршрут</button></div>
     <div class="mo-btns"><button class="big" data-morepeat="${k}">Записаться еще раз</button><button class="big in" data-act="mo-support">Обратиться в поддержку</button>${canCancel?'<button class="mo-cancel" data-act="mo-cancel">Отменить запись</button>':''}</div>
-    ${canCancel?'':'<div class="mo-line"></div>'}
+    ${canCancel||s==='expired'||s==='work'?'':'<div class="mo-line"></div>'}
     ${moMeta(o)}
   </div>`;
   moSel();

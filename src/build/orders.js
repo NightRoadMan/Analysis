@@ -83,7 +83,7 @@ const moName=id=>({'general-01':'Клинический анализ крови 
 function moCard(o,k){
   const s=moSt(o);
   const sub=s==='new'?'<p class="mo-sub sm">Оплата прошла. Дождитесь подтверждения лаборатории перед визитом</p>'
-    :s==='wait'?moLastTx(o):s==='cancelling'?moCancelTx(o):s==='expired'?moRefundTx(o,'Возвращаем')
+    :s==='wait'?moLastTx(o):s==='cancelling'?moCancelTx(o):s==='expired'?moRefundTx(o,'Вернем')
     :(moCancelled(s)||s==='partial')?moRefundTx(o):'';
   const plq=moPts(o);
   const open=MO.more[k], shown=open?o.ids:o.ids.slice(0,4), rest=o.ids.length-4; // Figma: 4 анализа и «Ещё N»
@@ -115,10 +115,10 @@ function moDoctorCards(){
     <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>${doc}
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_ACTS(0)}${DOC_AGAIN}${DOC_META}</article>
   <article class="mo-card"><div class="mo-top"><span class="mo-chip c-red">${MOI.ban}31 октября 2023, 09:00 (отменена)</span><span class="mo-chev">${MOI.chevR}</span></div>
-    <div class="mo-tp"><b>МРТ головного мозга</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>
+    <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_AGAIN}${DOC_META}</article>
-  <article class="mo-card"><div class="mo-top"><span class="mo-chip c-gray">${MOI.help}Неизвестен</span><span class="mo-chev">${MOI.chevR}</span></div>
-    <p class="mo-sub sm ic">${MOI.info}<span>После подтверждения записи по телефону, можете спокойно ехать на приём</span></p>
+  <article class="mo-card"><div class="mo-top"><span class="mo-chip c-teal">${MOI.help}Неизвестен</span><span class="mo-chev">${MOI.chevR}</span></div>
+    <p class="mo-sub sm">После подтверждения записи по телефону, можете спокойно ехать на приём <span class="mo-ii">${MOI.info}</span></p>
     <div class="mo-tp"><b>Консультация врача</b><div class="mo-price"><span class="paid ink">2500 ₽</span></div></div>${doc}
     <div class="mo-line"></div>${DOC_CL}<div class="mo-line"></div>${DOC_ACTS(2)}${DOC_AGAIN}${DOC_META}</article>`;
 }
@@ -164,7 +164,7 @@ function renderOrder(){
     ${moCoin(o)}
     <div class="mo-mapw">${map}<button class="mo-route" data-act="mo-route">${MOI.route}Построить маршрут</button></div>
     <div class="mo-btns"><button class="big" data-morepeat="${k}">Записаться еще раз</button><button class="big in" data-act="mo-support">Обратиться в поддержку</button>${canCancel?'<button class="mo-cancel" data-act="mo-cancel">Отменить запись</button>':''}</div>
-    ${canCancel?'':'<div class="mo-line"></div>'}
+    ${canCancel||s==='expired'||s==='work'?'':'<div class="mo-line"></div>'}
     ${moMeta(o)}
   </div>`;
   moSel();

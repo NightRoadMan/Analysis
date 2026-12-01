@@ -820,7 +820,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .mo-plqs{display:flex;flex-direction:column;gap:8px}
 .mo-plq{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:12px;font-size:14px;line-height:20px}
 .mo-plq>svg{flex-shrink:0;margin-top:2px}
-.mo-plq b{display:flex;align-items:center;gap:4px;font-weight:600}
+.mo-plq b{display:block;font-weight:600}
+.mo-plq b svg{display:inline-block;vertical-align:-3px;margin:0 2px}
 .mo-plq b svg{width:16px;height:16px}
 .mo-plq span{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--soft);margin-top:2px}
 .mo-plq.p-yellow{background:var(--mo-yellow);color:var(--accent);align-items:center}
@@ -1225,3 +1226,11 @@ button.mo-ln{text-decoration:none}
 .qf button.on,.wfc.on{background:var(--base)!important;outline-width:2px!important;outline-offset:-2px!important}
 .rxc.wide{width:100%;flex:none;box-sizing:border-box}
 .rxw>.rxc,.rxw>.rx2{align-self:stretch}
+
+/* «Мои записи»: врач и «Неизвестен» по 676:36928 */
+.mo-chip.c-teal{background:#E6F4F6;color:#31858C}
+.mo-doc b{font-weight:500}
+.mo-ii{display:inline-flex;vertical-align:-3px}.mo-ii svg{width:16px;height:16px}
+/* Отзывы 620:23701: «Заблокировано / Нерелевантно» с числом справа, над ними разделитель */
+.cl-blk{border-top:1px solid var(--line);padding-top:8px}
+.cl-blk>div{display:flex;justify-content:space-between;gap:8px}.cl-blk b{color:var(--ink);font-weight:600}
