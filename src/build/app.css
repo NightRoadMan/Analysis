@@ -1186,3 +1186,16 @@ button.mo-ln{text-decoration:none}
 .sheet .sfoot.chgs .sh{margin-bottom:12px}
 .sheet .sfoot.chgs .lnk{align-self:center}
 .okbox{padding-top:8px}
+
+/* каталог и поиск по 466:134038, 562:44816, 496:28920 (01.12) */
+.anhero{padding:8px 16px 16px}
+.atile{padding:8px}
+.atx{max-width:100px}
+.atx span{line-height:18px}
+#cat-body .sh{font-size:18px;line-height:24px}
+.cancel{font-size:13px;font-weight:600;color:#5D5E63}
+:root[data-theme="dark"] .cancel{color:#A3A4A8}
+.logo .of{display:none} /* значка «официальный» в макетах корзины и карты нет */
+.sheet{max-height:calc(100% - 88px)} /* шторки начинаются под шапкой, как 564:63433 */
+.ebig p{font-size:16px;line-height:24px} /* 439:111882 */
+.mcardwrap .lhrs2{margin-top:4px}

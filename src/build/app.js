@@ -219,9 +219,10 @@ function rowBtn(id,mode){
     ? `<button class="cbtn2${on?' in':''}" data-cart="${id}" data-k="full">${on?ic('check',16):ic('basketW',16)}${on?'В корзине':'В корзину'}</button>`
     : `<button class="cbtn${on?' in':''}" data-cart="${id}" data-k="mini" aria-label="${on?'В корзине':'В корзину'}">${on?ic('check',24):ic('basketW',28)}</button>`;
 }
+const listName=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/\s+,/g,',').trim(); // в списках — короткие названия, как в макетах (без скобок)
 function rowHTML(i,mode,tags){
   return `<article class="srow tap" data-open="${i.id}">
-    <div class="sl"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>${rowBtn(i.id,mode||'mini')}
+    <div class="sl"><div class="cn">${esc(listName(i.name))}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>${rowBtn(i.id,mode||'mini')}
   </article>`;
 }
 function miniAddRow(i){ // «Вместе с этим сдают», «Часто добавляют», «Популярные»
@@ -237,7 +238,7 @@ function search(q,pool){
   const seen=new Set(),res=[];
   (pool||DATA.items).forEach(i=>{
     const key=norm(i.name); if(seen.has(key)) return;
-    const hay=norm(i.name+' '+i.bio+' '+cats[i.cat].title+' '+i.desc);
+    const hay=norm(i.name); // ищем по названию: по описанию и биоматериалу «кровь» находила почти весь каталог (496:26975)
     const ok=toks.every(t=>hay.includes(t.length>=5?t.slice(0,Math.max(4,t.length-2)):t));
     if(ok){seen.add(key);res.push(i);}
   });
@@ -499,14 +500,14 @@ function updWhere(){ // вариант A: «В корзине» у выбран�
 }
 /* ТЗ 2.6 в виде БШ: «Этот анализ уже добавлен для {филиал}. Заменить на {новый}?» */
 function replaceSheet(id,W,after){
-  const inC=inCart(id), miss=[...cart.keys()].filter(x=>x!==id&&!labHas(W,x));
+  const inC=inCart(id), miss=[...new Set([...cart.keys(),id])].filter(x=>!labHas(W,x));
   const lead=inC?'Этот анализ уже добавлен':`Анализы в корзине (${cart.size}) уже добавлены`;
   window.__rep=()=>{closeSheet();after();toast(`Филиал заменён на ${W.n}`);SC.ev('rep')};
   openSheet(`<div class="sbody"><div class="csec" style="border-radius:0 0 24px 24px;padding-top:0;gap:12px">
     <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Заменить филиал?</div>
     <p class="rpl">${lead} для <b>${esc(LAB.n)}</b>. Заменить на <b>${esc(W.n)}</b>?</p>
-    ${miss.length?`<div class="warn">${SV.alert}<div>${miss.length>1?'Анализы недоступны':'Анализ недоступен'} для сдачи в ${esc(W.n)}:<p>${esc(miss.map(x=>shortName(items[x].name)).join(', '))}</p></div></div>`:''}
+    ${miss.length?`<div class="warn">${SV.alert}<div>${miss.length>1?'Анализы не доступны':'Анализ не доступен'} для сдачи в ${esc(W.n)}:<p>${esc(miss.map(x=>shortName(items[x].name)).join(', '))}</p></div></div>`:''}
   </div></div>
   <div class="sfoot"><button class="big wide" data-act="rep-yes">Да, заменить</button><button class="lnk" data-act="close">Нет</button>${hi()}</div>`);
 }
@@ -778,7 +779,7 @@ const lcardHTML=(L,ids,dist)=>{const r=labFor(L,ids);
     <div class="lab"><div class="logo" style="background-image:url(${LOGO[L.brand.k]})"><span class="of">${IC.official||''}</span></div><div class="tx"><b>${esc(L.n)}</b><span class="ad">${esc(L.a)}</span><span class="mt"><u style="background:${L.mc}"></u>${esc(L.metro)}, ${L.md}</span>${dist?`<span class="mt" style="color:var(--brand-ink)">${SV.place}${dist}</span>`:''}</div></div>
     <span class="lhrs2">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span>
     <div class="pr2"><b>${fmt(r.p)}</b>${r.full?'':`<span class="mcnt p">за ${r.k} из ${r.N}${SV.flask('var(--warn-fg)')}</span>`}</div>
-    <div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>
+    ${L.pts&&!isClinic(L)?`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`:''}
     ${r.full?'':`<span class="misst">${SV.alert}Нет: ${esc(r.miss.slice(0,2).map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}${r.miss.length>2?` и ещё ${r.miss.length-2}`:''}</span>`}
   </button>`};
 function sortedLabs(list,ids){
@@ -812,8 +813,8 @@ function renderMSheet(){
     s.style.height='auto';
     s.innerHTML=`<div class="chev-ctl" data-act="mclose" style="color:var(--ink)">${SV.grabDown}</div><div class="mcardwrap">
       <div class="tapl" data-clplace="${L.id}" role="button" tabindex="0" aria-label="Открыть страницу лаборатории">${labHead(L)}</div>
-      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><div class="pr2"><b>${fmt(r.p)}</b><span class="mcnt${r.full?'':' p'}">за ${r.full?r.N:`${r.k} из ${r.N}`}${SV.flask(r.full?'var(--light)':'var(--warn-fg)')}</span></div>
-      ${r.full?'':`<div class="warn">${SV.alert}<div>${r.miss.length>1?'Анализы недоступны для сдачи:':'Анализ недоступен для сдачи:'}<p>${esc(r.miss.map(id=>shortName(items[id].name)).join(', '))}</p></div></div>`}</div>
+      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><span class="lhrs2" data-act="hours">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span><div class="pr2"><b>${fmt(r.p)}</b><span class="mcnt${r.full?'':' p'}">за ${r.full?r.N:`${r.k} из ${r.N}`}${SV.flask(r.full?'var(--light)':'var(--warn-fg)')}</span></div>
+      ${r.full?'':`<div class="warn">${SV.alert}<div>${r.miss.length>1?'Анализы недоступны для сдачи:':'Анализ недоступен для сдачи:'}<p>${esc(r.miss.map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}</p></div></div>`}</div>
       <button class="big" data-act="mpick">Выбрать</button></div>${hi()}`;
     $('#m-ctrls').style.bottom=(s.offsetHeight+12)+'px'; $('#m-toggle').hidden=true;
     return;
@@ -832,6 +833,7 @@ function renderMSheet(){
 }
 function setSheet(st){MV.sheet=st;MV.card=false;renderMSheet();renderMarkers();}
 function renderMap(fresh){
+  if(fresh&&MV.keep){fresh=false;MV.keep=false;} // вернулись с «Где»: список остаётся как был (1725:79486)
   if(fresh){
     MV.card=false;MV.searching=false;
     if(!MV.inited){MV.inited=true;MV.sel=LAB?LAB.id:null;MV.s=LAB?0.9:0.55;}
@@ -1086,7 +1088,8 @@ window.addEventListener('resize',()=>{if(curScr()==='s-map'){renderMSheet();appl
     if(Date.now()<lock) return;
     const lim=hb+c.offsetHeight+40; let on='b-prep';
     ['b-prep','b-ind','b-where'].forEach(id=>{const e=$('#'+id); if(e&&e.getBoundingClientRect().top-s.getBoundingClientRect().top<=lim) on=id});
-    if(stuck) c.querySelectorAll('.chip').forEach(x=>{const was=x.classList.contains('on');x.classList.toggle('on',x.dataset.jump===on);if(!was&&x.dataset.jump===on){c.querySelector('.in').scrollTo({left:x.offsetLeft-16,behavior:'smooth'})}});
+    if(!stuck){on='b-prep'; const inr=c.querySelector('.in'); if(inr&&inr.scrollLeft) inr.scrollLeft=0;} // наверху активна «Подготовка» (439:110840)
+    c.querySelectorAll('.chip').forEach(x=>{const was=x.classList.contains('on');x.classList.toggle('on',x.dataset.jump===on);if(!was&&x.dataset.jump===on){c.querySelector('.in').scrollTo({left:x.offsetLeft-16,behavior:'smooth'})}});
   }
   s.addEventListener('scroll',upd,{passive:true});
   window.__detailSticky=()=>{s.classList.remove('stuck');requestAnimationFrame(upd)};
@@ -1167,10 +1170,10 @@ function sortSheet(){
   </div></div><div class="sfoot" style="padding-top:0">${hi()}</div>`);
 }
 function openGeo(ctx){
-  GEO.ctx=ctx; const F=ctx==='detail'?DF:MV; GEO.metro=new Set(F.metro); GEO.dist=new Set(F.dist); GEO.q='';
+  GEO.ctx=ctx; if(ctx==='map') MV.keep=true; const F=ctx==='detail'?DF:MV; GEO.metro=new Set(F.metro); GEO.dist=new Set(F.dist); GEO.q='';
   GEO.tab=F.dist.size&&!F.metro.size?'dist':'metro'; go({s:'geo'});
 }
-function applyGeo(){const F=GEO.ctx==='detail'?DF:MV; if(F===MV) MV.qfFocus='f-geo'; else DF.focus='d-geo'; F.metro=new Set(GEO.metro); F.dist=new Set(GEO.dist);}
+function applyGeo(){const F=GEO.ctx==='detail'?DF:MV; if(F===MV){MV.qfFocus='f-geo';MV.keep=true;} else DF.focus='d-geo'; F.metro=new Set(GEO.metro); F.dist=new Set(GEO.dist);}
 function geoData(){
   let pool;
   if(GEO.ctx==='detail'){const id=stack.length&&stack[stack.length-1].id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
