@@ -14,6 +14,8 @@ const ic=(k,w,h)=>`<span class="ic" style="width:${w}px;height:${h||w}px">${IC[k
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10==1&&m100!=11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
 const anW=n=>`${n}${nb}${plural(n,'анализ','анализа','анализов')}`;
 const maxPrice=i=>r10(i.price*2.4);
+const FROMP={}; // «от» = самая низкая цена анализа среди лабораторий и клиник прототипа, чтобы деталька, карта и «Где сдать» сходились
+function fromPrice(i){if(FROMP[i.id]==null){let m=Infinity;try{LABS.forEach(L=>{if(labHas(L,i.id))m=Math.min(m,labPrice(L,i.id))});WLABS.forEach((w,k)=>{m=Math.min(m,labPrice(wlab(k),i.id))})}catch(e){} FROMP[i.id]=isFinite(m)?m:i.price} return FROMP[i.id]}
 const clinicWord=n=>`В ${n} ${plural(n,'клинике','клиниках','клиниках')}`;
 const isBlood=i=>/кров/i.test(i.bio);
 const bloodOf=L=>(L&&L.blood)||380; // взятие крови: у Инвитро на Кушелевской 250 ₽ (Figma 620:26285), иначе 380 ₽
@@ -89,6 +91,7 @@ const stack=[]; let cur=null;
 const VITRINA=new Set(['s-cat','s-ctg','s-detail']); // экраны, где плавает мини-корзина
 const TABS={'s-home':'home','s-orders':'orders'}; // экраны с таббаром: главная и «Мои записи»
 function show(id){const was=CUR_ID;CUR_ID=id;
+  if(id==='s-home'&&typeof rxFix==='function')requestAnimationFrame(rxFix);
   if(id==='s-cart'&&was!=='s-cart'&&typeof chgOpenCart==='function')setTimeout(chgOpenCart,200);
   $$('.scr').forEach(s=>s.hidden=s.id!==id);
   const tb=TABS[id]; $('#tabbar').hidden=!tb; if(tb)$$('#tabbar .tbi').forEach(b=>{const on=b.dataset.tab===tb;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
@@ -169,9 +172,11 @@ function resetTo(view,dir){const prev=snap();stack.length=0;cur=null;go(view,fal
 function curScr(){return CUR_ID}
 
 /* ---------- cart core ---------- */
-const inCart=id=>cart.has(id);
-function addCart(id){if(!cart.has(id)){cart.set(id,{on:true});if(LAB&&!labHas(LAB,id))cart.get(id).on=false}}
-function delCart(id){cart.delete(id)}
+const CANON={}; // один анализ лежит в нескольких категориях под разными id — в корзине он один
+const canon=id=>{if(CANON[id])return CANON[id];const n=items[id]?items[id].name:id;const f=DATA.items.find(x=>x.name===n);return CANON[id]=f?f.id:id};
+const inCart=id=>cart.has(canon(id));
+function addCart(id){id=canon(id);if(!cart.has(id)){cart.set(id,{on:true});if(LAB&&!labHas(LAB,id))cart.get(id).on=false}}
+function delCart(id){cart.delete(canon(id))}
 function toggleCart(id){inCart(id)?delCart(id):addCart(id)}
 function refresh(){
   $$('[data-cart]').forEach(b=>{b.outerHTML=b.dataset.k?rowBtn(b.dataset.cart,b.dataset.k):btnHTML(b.dataset.cart,b.dataset.up)});
@@ -204,7 +209,7 @@ function tagsHTML(i){
   if(i.fast) t+=`<span class="tag" style="padding-inline:6px"><span>Натощак</span></span>`;
   return t;
 }
-const priceHTML=(i,lg)=>`<div class="prs"><span class="pr"><i>от</i><b>${fmt(i.price)}</b></span><span class="pr"><i>до</i><b>${fmt(maxPrice(i))}</b></span></div>`;
+const priceHTML=(i,lg)=>`<div class="prs"><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>`; // 439:110840: только «от»
 function cardHTML(i){
   return `<article class="card tap" data-open="${i.id}">
     <div class="ctop"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(i.clinics)}</div><div class="tags">${tagsHTML(i)}</div></div>
@@ -222,7 +227,7 @@ function rowBtn(id,mode){
 const listName=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/\s+,/g,',').trim(); // в списках — короткие названия, как в макетах (без скобок)
 function rowHTML(i,mode,tags){
   return `<article class="srow tap" data-open="${i.id}">
-    <div class="sl"><div class="cn">${esc(listName(i.name))}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>${rowBtn(i.id,mode||'mini')}
+    <div class="sl"><div class="cn">${esc(listName(i.name))}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>${rowBtn(i.id,mode||'mini')}
   </article>`;
 }
 function miniAddRow(i){ // «Вместе с этим сдают», «Часто добавляют», «Популярные»
@@ -250,7 +255,7 @@ const byName=n=>DATA.items.find(i=>i.name===n);
 
 /* ---------- general search («Запись и анализы») ---------- */
 function gsRow(i){ // без корзины: только переход на детальку
-  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(i.price)}</span></span><span style="color:var(--light)">${SV.chevR}</span></button>`;
+  return `<button class="row" data-open="${i.id}"><span class="l"><span>${esc(i.name)}</span><span class="p">от ${fmt(fromPrice(i))}</span></span><span style="color:var(--light)">${SV.chevR}</span></button>`;
 }
 function renderGS(q){
   const inp=$('#q'); if(inp.value!==q) inp.value=q; $('#q-wrap').classList.toggle('has',!!q);
@@ -349,7 +354,7 @@ function renderCtg(keep){
 
 /* ---------- upsell sheet ---------- */
 function cartRecs(ids){ // как в макете 575:72760: популярные, без того, что уже в корзине
-  const r=POP8.filter(i=>!cart.has(i.id)).slice(0,7); return r.length>=5?r:r.concat(related(ids,7-r.length)).slice(0,7);
+  const r=POP8.filter(i=>!inCart(i.id)).slice(0,7); return r.length>=5?r:r.concat(related(ids,7-r.length)).slice(0,7);
 }
 function related(ids,n){
   const have=new Set([...cart.keys(),...ids]); const out=[];
@@ -366,7 +371,7 @@ function openUpsell(id){ // только при добавлении с дета
       <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
       <div class="upill">${SUCCESS}</div>
       <h2>Добавили в корзину</h2>
-      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(i.clinics)}</span></div><span class="pr"><i>от</i><b>${fmt(i.price)}</b></span></div>
+      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(i.clinics)}</span></div><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>
     </div>
     <div class="csec slist" style="padding-bottom:4px"><div class="sh">Вместе с этим сдают</div><div class="rows3">${related([id],8).map(x=>rowHTML(x,'full')).join('')}</div></div>
   </div>
@@ -390,7 +395,7 @@ function openHours(){
 const CLINIC_BASE=3750;
 function setDetailAdd(id){
   const i=items[id], b=$('#d-add'), inC=inCart(id), n=cart.size;
-  b.innerHTML=`<b>Добавить в корзину</b><span>от ${fmt(i.price)}</span>`;
+  b.innerHTML=`<b>Добавить в корзину</b><span>от ${fmt(fromPrice(i))}</span>`;
   $('#d-row').hidden=inC; $('#d-inc').hidden=!inC;
   $('#d-inc-n').textContent=anW(n);
   const t=$('#d-top-add'); if(t){t.className='big'+(inC?' in':''); t.dataset.act=inC?'cart':'dadd'; t.innerHTML=inC?`${ic('check',24)}В корзине`:'Добавить в корзину';}
@@ -524,7 +529,7 @@ function cartTotals(){
   if(ONE){const id=ONE.id,sum=labPrice(ONE.L,id),blood=0;return {ids:[id],sum,blood,total:sum+blood}}
   const na=typeof chgNA==='function'?chgNA():null;
   const ids=checkedIds().filter(id=>(!LAB||labHas(LAB,id))&&id!==na);
-  const sum=ids.reduce((a,id)=>a+(LAB?labPrice(LAB,id):items[id].price),0);
+  const sum=ids.reduce((a,id)=>a+(LAB?labPrice(LAB,id):fromPrice(items[id])),0);
   const blood=ids.some(id=>isBlood(items[id]))?bloodOf(LAB):0;
   return {ids,sum,blood,total:sum+blood};
 }
@@ -548,7 +553,7 @@ function renderCart(){
   const OT=!LAB||isClinic(LAB)?'<i>от</i>':''; // у обычной клиники цены «от» (3000:41940)
   const row=id=>{const i=items[id],v=cart.get(id),cityNa=id===na,miss=(LAB&&!labHas(LAB,id))||cityNa;
     return `<div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
-      <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">${cityNa?'Недоступен для записи в этом городе':'Нет в этой лаборатории'}</div>`:`<span class="pr">${OT}<b>${fmt(LAB?labPrice(LAB,id):i.price)}</b></span><div class="m">Готовность за ${esc(i.days||'1 день')}</div>`}</div>
+      <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">${cityNa?'Недоступен для записи в этом городе':'Нет в этой лаборатории'}</div>`:`<span class="pr">${OT}<b>${fmt(LAB?labPrice(LAB,id):fromPrice(i))}</b></span><div class="m">Готовность за ${esc(i.days||'1 день')}</div>`}</div>
       <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div>`};
 
   // один островок: «Выбрать всё», анализы, забор, итого и баллы (Figma 439:109975)
@@ -955,7 +960,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){
       if(!LAB){setLab();refresh();SC.ev('here');return}
       replaceSheet(id,W,()=>{setLab();refresh()});return}
-    const add=()=>{setLab();addCart(id);cart.get(id).on=true;refresh();openUpsell(id)};
+    const add=()=>{setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id)};
     if(LAB&&LAB.id!==W.id&&cart.size) replaceSheet(id,W,add); else add();
     return}
   if(d.rm){delCart(d.rm);renderCart();updateFooters('s-cart');toast('Убрали из корзины');return}
@@ -1107,7 +1112,7 @@ const WGEO=[ // районы и метро карточек «Где сдать�
 const MCOL={'Парк Победы':'#0078C9','Беговая':'#009A49','Маяковская':'#009A49','Площадь Восстания':'#D6083B','Владимирская':'#D6083B','Ленинский проспект':'#D6083B','Проспект Большевиков':'#EA7125','Проспект Просвещения':'#0078C9','Василеостровская':'#009A49','Петроградская':'#0078C9','Обводный канал':'#702785','Лиговский проспект':'#EA7125','Московская':'#0078C9'};
 PLACES.filter(p=>p.t==='metro').forEach(p=>MCOL[p.n]=p.c);
 const WRATE=[null,null,[4.5,36],[4.8,112],[4.2,18],[4.6,74],[4.9,203],null,[4.3,51],[4.8,101]]; // Рэмси — как в детальке 620:22245 // рейтинг и отзывы, чтобы сортировка была видна
-const WNOPTS=new Set([8,9]); // без оплаты баллами — чтобы фильтр «Оплата баллами» что-то убирал
+const WNOPTS=new Set([8]); // без оплаты баллами — чтобы фильтр «Оплата баллами» что-то убирал
 LABS.forEach(L=>{L.dist=L.x<750?(L.y<850?'Приморский':'Петроградский'):(L.y<850?'Выборгский':'Калининский')});
 const DF={pts:false,full:false,metro:new Set(),dist:new Set(),sort:'pop'};
 MV.metro=new Set(); MV.dist=new Set();

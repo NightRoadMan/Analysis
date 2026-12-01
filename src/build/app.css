@@ -1221,3 +1221,7 @@ button.mo-ln{text-decoration:none}
 :root[data-theme="dark"] #s-home [data-act=search]{background-color:#FFFFFF!important}
 :root[data-theme="dark"] #s-home [data-act=search] *{color:#929297!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #s-home [data-act=search]{background-color:#FFFFFF!important}:root:not([data-theme="light"]) #s-home [data-act=search] *{color:#929297!important}}
+/* активный чипс фильтра: белый с жёлтой обводкой (1725:83371) */
+.qf button.on,.wfc.on{background:var(--base)!important;outline-width:2px!important;outline-offset:-2px!important}
+.rxc.wide{width:100%;flex:none;box-sizing:border-box}
+.rxw>.rxc,.rxw>.rx2{align-self:stretch}
