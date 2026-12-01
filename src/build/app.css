@@ -1236,3 +1236,30 @@ button.mo-ln{text-decoration:none}
 .cl-blk>div{display:flex;justify-content:space-between;gap:8px}.cl-blk b{color:var(--ink);font-weight:600}
 
 #s-bkok{background:var(--base)}
+/* ===== Карточки лаб на карте и цены по Figma «Карты» 4690:55162 (01.12) ===== */
+.lcard{padding:24px;border-radius:16px;border-color:#EAEBED}
+.lhrs3{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:600;line-height:20px}
+.lhrs3 b{font-weight:600}.lhrs3 svg:last-child{margin-left:-8px;color:var(--ink)}
+.mcardwrap .lhrs3{margin-top:4px}
+.pblk{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.pblk .pr1{display:flex;align-items:flex-end;gap:4px;white-space:nowrap}
+.pblk .pr1 b{font-size:16px;font-weight:600;line-height:20px;color:var(--ink)}
+.pblk .pr1 s{font-size:13px;font-weight:500;line-height:18px;color:var(--light)}
+.pblk .pcnt{display:flex;align-items:center;gap:2px;margin-left:4px;font-size:12px;font-weight:500;line-height:18px;color:#D9892D}
+.pln{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:500;line-height:18px;color:var(--ink);white-space:nowrap}
+.pln>svg:last-child{margin-left:2px}
+.pln>svg:first-child{margin-right:2px}
+.pblk.pl{background:#EDF9ED;border-radius:8px;padding:4px;gap:0}
+.pblk.pl .pr1 b{color:#4E9B4D}
+.mtag{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:16px;background:#FFF3E5;color:#F09D3E;font-size:13px;font-weight:600;line-height:16px;white-space:nowrap;max-width:100%;overflow:hidden}
+.tot.pl{align-items:flex-start}
+.tot.pl .tr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tot.pl .pr{display:flex;align-items:baseline;gap:4px}
+.tot.pl .pr b{color:#4E9B4D;font-size:18px}
+.tot.pl .pr s{font-size:13px;font-weight:500;color:var(--light)}
+.tot.pl .pln{font-size:12px}
+#b-where .wpts{color:var(--ink);font-size:12px;line-height:18px;margin-top:-12px}
+#b-where .cp s.cpold{margin-left:4px;font-size:13px;font-weight:500;line-height:18px;color:var(--light)}
+.pblk.pl{align-self:flex-start}
+.mtag{white-space:normal;height:auto;min-height:24px;padding:4px 8px;border-radius:16px}
+.ppin.me{background:#E8473F!important}

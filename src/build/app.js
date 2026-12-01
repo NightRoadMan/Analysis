@@ -52,6 +52,30 @@ const SV={
   infoP:'<svg class="ic2" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5" stroke-linecap="round"/><circle cx="10" cy="6.4" r=".6" fill="currentColor"/></svg>',
   flask:c=>`<span class="ic" style="width:16px;height:16px;color:${c}">${IC.flask.replace(/fill="#[0-9A-Fa-f]{3,8}"/g,'fill="currentColor"')}</span>`,
 };
+/* Иконки из Figma (экспорт SVG из макетов «Карты», 4293:48261 / 4697:63909 / 4702:65599, 01.12) */
+const FIG={
+  flask:c=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M8 0C9.65685 0 11 0.671573 11 1.5C11 1.88008 10.716 2.22492 10.25 2.48926V5.39062C10.25 5.46164 10.2716 5.53114 10.3115 5.58984L13.4365 10.1738C13.7656 10.6565 13.956 11.2182 13.9922 11.7988C13.9965 11.8642 14 11.9309 14 12C14 12.035 13.9977 12.0698 13.9961 12.1045C13.9919 12.1938 13.9835 12.282 13.9688 12.3691C13.9585 12.4296 13.9459 12.4895 13.9307 12.5488C13.9003 12.6674 13.8608 12.7838 13.8115 12.8975C13.7622 13.0112 13.7031 13.1221 13.6357 13.2305C13.5684 13.3388 13.4925 13.4444 13.4082 13.5469C13.324 13.6492 13.2319 13.7487 13.1318 13.8447C12.8311 14.1332 12.4605 14.3917 12.0342 14.6143C11.9631 14.6514 11.8905 14.6876 11.8164 14.7227C11.5943 14.8277 11.3586 14.9232 11.1113 15.0088C10.9465 15.0658 10.7764 15.1182 10.6016 15.166C10.077 15.3094 9.50994 15.4098 8.91406 15.4609C8.61602 15.4865 8.31078 15.5 8 15.5C7.68922 15.5 7.38398 15.4865 7.08594 15.4609C6.49006 15.4098 5.92305 15.3094 5.39844 15.166C5.22365 15.1182 5.05354 15.0658 4.88867 15.0088C4.64139 14.9232 4.40574 14.8277 4.18359 14.7227C4.10946 14.6876 4.0369 14.6514 3.96582 14.6143C3.53948 14.3917 3.16888 14.1332 2.86816 13.8447C2.7681 13.7487 2.67595 13.6492 2.5918 13.5469C2.50752 13.4444 2.43157 13.3388 2.36426 13.2305C2.29694 13.1221 2.23782 13.0112 2.18848 12.8975C2.13917 12.7838 2.09969 12.6674 2.06934 12.5488C2.05414 12.4895 2.04151 12.4296 2.03125 12.3691C2.01648 12.282 2.00811 12.1938 2.00391 12.1045C2.00227 12.0698 2 12.035 2 12V11L2.5 10.2666L2.50293 10.2656C2.52251 10.2347 2.54281 10.2041 2.56348 10.1738L5.68848 5.58984C5.72844 5.53114 5.75 5.46164 5.75 5.39062V2.48926C5.28398 2.22492 5 1.88008 5 1.5C5 0.671573 6.34315 0 8 0ZM8.75 2.9502C8.51019 2.98107 8.25909 3 8 3C7.74091 3 7.48981 2.98107 7.25 2.9502V5.39062C7.25 5.76319 7.13761 6.12773 6.92773 6.43555L4.72656 9.66211C4.81791 9.63923 4.90941 9.61529 5.00195 9.59375C5.05968 9.58032 5.11748 9.56637 5.17578 9.55371C5.22082 9.54392 5.26611 9.53467 5.31152 9.52539C5.38968 9.50943 5.46849 9.49472 5.54785 9.48047C5.58389 9.47399 5.61994 9.46703 5.65625 9.46094C5.72826 9.44887 5.80089 9.43815 5.87402 9.42773C5.93644 9.41883 5.99919 9.40992 6.0625 9.40234C6.10941 9.39673 6.15668 9.39253 6.2041 9.3877C6.2777 9.38018 6.35183 9.37269 6.42676 9.36719C6.49197 9.3624 6.55775 9.3596 6.62402 9.35645C6.68189 9.35369 6.7401 9.35007 6.79883 9.34863C6.87139 9.34687 6.94461 9.34826 7.01855 9.34863C7.08118 9.34895 7.14434 9.34767 7.20801 9.34961C7.26587 9.35138 7.32405 9.3562 7.38281 9.35938C7.462 9.36365 7.54215 9.36706 7.62305 9.37402C7.7598 9.3858 7.89905 9.40183 8.04102 9.42188L8.5 9.5C10.3956 9.87894 10.5465 10.6582 12.166 10.9736L9.07227 6.43555C8.86239 6.12773 8.75 5.76319 8.75 5.39062V2.9502Z" fill-rule="evenodd" clip-rule="evenodd" fill="${c||'#D9892D'}"/></svg>`,
+  info:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M7.83984 7.30078C8.22631 7.30081 8.53986 7.61357 8.54004 8V10.667C8.53987 11.0534 8.22631 11.3672 7.83984 11.3672C7.45335 11.3672 7.13981 11.0535 7.13965 10.667V8C7.13982 7.61355 7.45335 7.30078 7.83984 7.30078Z" fill="#929297"/><path d="M7.83984 4.63281C8.22629 4.63285 8.53984 4.9466 8.54004 5.33301C8.54004 5.71959 8.22642 6.03317 7.83984 6.0332H7.83301C7.44649 6.03311 7.13281 5.71955 7.13281 5.33301C7.13301 4.94663 7.44661 4.6329 7.83301 4.63281H7.83984Z" fill="#929297"/><path d="M8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8C1 4.13401 4.13401 1 8 1ZM8 2.40039C4.90721 2.40039 2.40039 4.90721 2.40039 8C2.40039 11.0928 4.90721 13.5996 8 13.5996C11.0928 13.5996 13.5996 11.0928 13.5996 8C13.5996 4.90721 11.0928 2.40039 8 2.40039Z" fill-rule="evenodd" clip-rule="evenodd" fill="#929297"/></svg>',
+  exc:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15C4.13401 15 1 11.866 1 8C1 4.13401 4.13401 1 8 1ZM8 10.6172C7.48028 10.6172 7.05872 11.0389 7.05859 11.5586C7.05859 12.0784 7.4802 12.5 8 12.5C8.51969 12.4999 8.94141 12.0783 8.94141 11.5586C8.94128 11.039 8.51962 10.6173 8 10.6172ZM8 3.5C7.53231 3.5 7.15255 3.87904 7.15234 4.34668V8.15332C7.15255 8.62096 7.53231 9 8 9C8.46759 8.99988 8.84647 8.62089 8.84668 8.15332V4.34668C8.84647 3.87911 8.46759 3.50012 8 3.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F09D3E"/></svg>',
+  heart:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M8 3.8252C10.297 1.96 12.2897 2.55289 13.4336 4.14258C15.1494 7.00414 12.8615 10.8195 8 13.999C3.13852 10.8195 0.850572 7.00414 2.56641 4.14258C3.71032 2.55289 5.70297 1.96 8 3.8252ZM9.33301 5.66602C8.965 5.66624 8.66699 5.96495 8.66699 6.33301V7.33301H7.33301V6.33301C7.33301 5.96493 7.03503 5.66619 6.66699 5.66602C6.2988 5.66602 6 5.96482 6 6.33301V9.66602C6 10.0342 6.2988 10.333 6.66699 10.333C7.03503 10.3328 7.33301 10.0341 7.33301 9.66602V8.66602H8.66699V9.66602C8.66699 10.0341 8.965 10.3328 9.33301 10.333C9.7012 10.333 10 10.0342 10 9.66602V6.33301C10 5.96482 9.7012 5.66602 9.33301 5.66602Z" fill="#31858C"/></svg>',
+  clock:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M9.99951 1.66602C14.6018 1.66602 18.3323 5.3968 18.3325 9.99902C18.3325 14.6014 14.6019 18.332 9.99951 18.332C5.39729 18.3319 1.6665 14.6013 1.6665 9.99902C1.66668 5.39691 5.3974 1.66619 9.99951 1.66602ZM9.99951 3.33203C6.31787 3.33221 3.3327 6.31738 3.33252 9.99902C3.33252 13.6808 6.31776 16.6658 9.99951 16.666C13.6814 16.666 16.6665 13.6809 16.6665 9.99902C16.6663 6.31727 13.6813 3.33203 9.99951 3.33203ZM9.99951 5.83301C10.4597 5.83301 10.8325 6.20578 10.8325 6.66602V9.6543L13.0884 11.9102C13.4138 12.2356 13.4138 12.7634 13.0884 13.0889C12.763 13.4137 12.2359 13.4138 11.9106 13.0889L9.41064 10.5889C9.25447 10.4326 9.1665 10.22 9.1665 9.99902V6.66602C9.1665 6.20589 9.53942 5.83318 9.99951 5.83301Z" fill="#929297"/></svg>',
+  chev:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M8.3335 14.166L12.5002 9.99935L8.3335 5.83268" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>',
+  phone:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex-shrink:0" aria-hidden="true"><path d="M17.6572 12.291C17.1465 11.6101 16.4584 11.0827 15.6682 10.7666L15.628 10.7506C14.4626 10.2844 13.1386 10.4596 12.1345 11.2126L11.6851 11.5497C11.4362 11.7363 11.0881 11.7116 10.8681 11.4917L8.50971 9.13324C8.28978 8.91331 8.26504 8.56512 8.45166 8.3163L8.78876 7.86683C9.54181 6.86276 9.71693 5.53872 9.2508 4.37339L9.23473 4.33321C8.91862 3.54294 8.39126 2.85483 7.71035 2.34414L7.47215 2.1655C6.70762 1.5921 5.71043 1.43028 4.80381 1.73248L4.56712 1.81138C3.26673 2.24484 2.24632 3.26526 1.81285 4.56565C1.44618 5.66567 1.40082 6.84756 1.68205 7.97246C2.21817 10.1169 3.32707 12.0756 4.89011 13.6386L6.36272 15.1112C7.92576 16.6743 9.88444 17.7832 12.0289 18.3193C13.1538 18.6005 14.3357 18.5552 15.4357 18.1885C16.7361 17.755 17.7565 16.7346 18.19 15.4342L18.2689 15.1976C18.5711 14.2909 18.4093 13.2937 17.8359 12.5292L17.6572 12.291ZM6.45034 4.02414L6.21215 3.8455C5.99891 3.68556 5.72077 3.64043 5.46789 3.72472L5.2312 3.80361C4.55788 4.02805 4.02953 4.55641 3.80509 5.22973C3.56473 5.95081 3.53498 6.72565 3.71935 7.46314C4.16316 9.2384 5.08116 10.8598 6.37504 12.1537L7.84765 13.6263C9.14152 14.9202 10.763 15.8382 12.5382 16.282C13.2757 16.4664 14.0506 16.4366 14.7716 16.1963C15.445 15.9718 15.9733 15.4435 16.1978 14.7702L16.2767 14.5335C16.3609 14.2806 16.3158 14.0025 16.1559 13.7892L15.9772 13.551C15.6976 13.1782 15.3209 12.8895 14.8882 12.7164L14.8481 12.7004C14.3632 12.5064 13.8123 12.5793 13.3945 12.8926L12.9451 13.2297C11.8602 14.0434 10.3421 13.9355 9.3832 12.9766L7.02479 10.6182C6.06588 9.65926 5.958 8.14117 6.77166 7.0563L7.10876 6.60683C7.42208 6.18907 7.49494 5.63817 7.301 5.15332L7.28493 5.11313C7.11186 4.68047 6.82314 4.30373 6.45034 4.02414Z" fill-rule="evenodd" clip-rule="evenodd" fill="#929297"/></svg>',
+  coin:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0" aria-hidden="true"><circle cx="8" cy="8" r="6.67" fill="#FFB700"/><circle cx="8" cy="8" r="6.17" stroke="#FFEAA3" stroke-width="1"/><path d="M10.6668 5.33399V10.6673H9.00016V8.66732H7.00016V10.6673H5.3335V5.33399L7.00016 5.33398V7.33398H9.00016V5.33398L10.6668 5.33399Z" fill="white"/></svg>'
+};
+/* Цена филиала (Figma Price 839:40504, 4690:54537, «Услуга» 4697:64097):
+   сеть — цена, «за k из N» + колба, «Доступно оплата баллами»; клиника — скидка НаПоправку (зачёркнутая цена, «−20% от НаПоправку»);
+   «С ПЛ в корзине» (решение 01.12) — на карте из корзины и в корзине цена с учётом списания баллов в зелёной плашке. На выборке баллы в цену не вшиваем. */
+let PL=true; // у пользователя есть баллы (переключатель «Баллы» над телефоном)
+const NAP=0.8; // скидка НаПоправку у обычных клиник
+const plOff=p=>PL?ptsOff(p):0;
+function priceBlock(L,r,o){o=o||{};const p=r.p, cl=isClinic(L), old=cl?r10(p/NAP):0, off=o.pl&&L.pts?plOff(p):0;
+  const cnt=r.full?'':`<span class="pcnt">за ${r.k} из ${r.N}${FIG.flask()}</span>`;
+  const nap=cl?`<span class="pln">${FIG.heart}<span>−20% от НаПоправку</span>${FIG.info}</span>`:'';
+  if(off) return `<div class="pblk pl"><div class="pr1"><b>${fmt(p-off)}</b><s>${fmt(old||p)}</s>${cnt}</div><span class="pln"><span>с учетом −${off}</span>${FIG.coin}<span>баллов</span>${FIG.info}</span>${nap}</div>`;
+  return `<div class="pblk"><div class="pr1"><b>${fmt(p)}</b>${old?`<s>${fmt(old)}</s>`:''}${cnt}</div>${nap||(L.pts&&!cl?`<span class="pln"><span>Доступно оплата</span>${FIG.coin}<span>баллами</span>${FIG.info}</span>`:'')}</div>`;
+}
+const missTag=r=>r.full?'':`<span class="mtag">${FIG.exc}Нет: ${esc(r.miss.slice(0,2).map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}${r.miss.length>2?` и ещё ${r.miss.length-2}`:''}</span>`;
 const hi=()=>`<div class="hi">${IC.homeind}</div>`;
 
 /* ---------- theme ---------- */
@@ -480,7 +504,10 @@ function wlab(k){const w=WLABS[k];return {id:'w'+k,w:1,x:MC[0],y:MC[1],brand:BRA
 const PIN_W='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 function updWhere(){ // вариант A: «В корзине» у выбранного филиала, «Сдать здесь» у остальных, пока анализ в корзине
   const id=cur&&cur.id; if(!id) return;
-  document.querySelectorAll('#b-where .cp').forEach(cp=>{const wc=cp.closest('.wcard');if(wc&&wc.dataset.nopts)return;if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts')))cp.insertAdjacentHTML('afterend',`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`)}); // 923:65161
+  document.querySelectorAll('#b-where .cp').forEach(cp=>{const wc=cp.closest('.wcard'); if(!wc) return; const k=+wc.dataset.k, cl=WLABS[k].brand==='rem'; // 923:65161, 4702:65515/65599
+    if(!(cp.nextElementSibling&&cp.nextElementSibling.classList.contains('wpts'))&&(cl||!wc.dataset.nopts)) cp.insertAdjacentHTML('afterend',cl?`<div class="wpts pln">${FIG.heart}<span>−20% от НаПоправку</span>${FIG.info}</div>`:`<div class="wpts pln"><span>Доступно оплата</span>${FIG.coin}<span>баллами</span>${FIG.info}</div>`);
+    if(cl){const v=+String(cp.firstChild&&cp.firstChild.nodeType===3?cp.firstChild.nodeValue:cp.textContent).replace(/\D/g,''); let o=cp.querySelector('s.cpold'); if(!o){cp.insertAdjacentHTML('beforeend','<s class="cpold"></s>');o=cp.querySelector('s.cpold')} o.textContent=fmt(r10(v/NAP));} // у клиник на выборке скидка НаПоправку, баллы в цену не вшиваем
+  });
   const inC=inCart(id), labW=LAB&&String(LAB.id).startsWith('w');
   document.querySelectorAll('#b-where [data-clinic-add]').forEach(b=>{
     const wid='w'+b.dataset.wk, sel=!!(inC&&LAB&&LAB.id===wid), here=inC&&!sel;
@@ -562,7 +589,9 @@ function renderCart(){
     <div class="ckrow"><button class="lrow" data-act="ckall" style="width:auto"><span class="cb${ckCls}" role="checkbox" aria-checked="${ckCls===' on'?'true':ckCls?'mixed':'false'}"><i>${SV.tick}</i></span><span style="font-size:14px;font-weight:600">Выбрать всё</span></button><button class="sbtn" data-act="clear-cart" ${onN?'':'disabled'}>Очистить</button></div>
     <div class="clist">${ids.map(row).join('')}
     ${t.blood?`<div class="draw"><div class="n">Взятие крови из вены</div><span class="pr">${OT}<b>${fmt(bloodOf(LAB))}</b></span></div>`:''}</div>
-    <div class="tot"><span>Итого</span><span class="pr">${OT}<b style="font-size:18px">${fmt(t.total)}</b></span></div>
+    ${(()=>{const off=LAB&&LAB.pts&&!(isClinic(LAB)&&bkMode(t.ids.length)==='call')?plOff(t.total):0; // «Корзина при ПЛ» 4701:64944
+      return off?`<div class="tot pl"><span>Итого</span><div class="tr"><span class="pr"><b>${fmt(t.total-off)}</b><s>${fmt(t.total)}</s></span><span class="pln"><span>с учетом −${off}</span>${FIG.coin}<span>баллов</span>${FIG.info}</span></div></div>`
+      :`<div class="tot"><span>Итого</span><span class="pr">${OT}<b style="font-size:18px">${fmt(t.total)}</b></span></div>`})()}
     ${!LAB||(isClinic(LAB)&&bkMode(t.ids.length)==='call')?'':`<div class="ptsrow"><div class="tx"><b>Начислим баллы</b><span>после сдачи в лаборатории-партнёре</span></div><span class="ptp lg">+${fmt0(t.ids.length*PTS_PER)}${SV.coinY}</span></div>`}
   </div>
   <button class="csec pickrow" data-act="prep" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.prep})"></span><span class="tx"><b>Подготовка к анализам</b><span>Чтобы результаты были точными</span></span><span>${SV.chevR}</span></button>
@@ -771,6 +800,7 @@ function renderMarkers(){
     });
   } else labs.forEach(L=>{html+=mk(L,ids)});
   if(MV.place){const sx=MV.x+MV.place.x*MV.s, sy=MV.y+MV.place.y*MV.s; html+=`<div class="ppin${MV.place.me?' me':''}" style="left:${sx}px;top:${sy}px"></div>`}
+  else {const L=LABS[0], sx=MV.x+(L.x+60)*MV.s, sy=MV.y+(L.y+90)*MV.s; html+=`<div class="ppin me" style="left:${sx}px;top:${sy}px" aria-label="Вы здесь"></div>`} // 439:110224: «я здесь» видно сразу
   layer.innerHTML=html;
 }
 function mk(L,ids){
@@ -782,10 +812,9 @@ function mk(L,ids){
 const lcardHTML=(L,ids,dist)=>{const r=labFor(L,ids);
   return `<button class="lcard${L.id===MV.sel?' sel':''}" data-lab="${L.id}">
     <div class="lab"><div class="logo" style="background-image:url(${LOGO[L.brand.k]})"><span class="of">${IC.official||''}</span></div><div class="tx"><b>${esc(L.n)}</b><span class="ad">${esc(L.a)}</span><span class="mt"><u style="background:${L.mc}"></u>${esc(L.metro)}, ${L.md}</span>${dist?`<span class="mt" style="color:var(--brand-ink)">${SV.place}${dist}</span>`:''}</div></div>
-    <span class="lhrs2">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span>
-    <div class="pr2"><b>${fmt(r.p)}</b>${r.full?'':`<span class="mcnt p">за ${r.k} из ${r.N}${SV.flask('var(--warn-fg)')}</span>`}</div>
-    ${L.pts&&!isClinic(L)?`<div class="wpts"><span>Доступно оплата</span>${SV.coinY}<span>баллами</span>${SV.infoC}</div>`:''}
-    ${r.full?'':`<span class="misst">${SV.alert}Нет: ${esc(r.miss.slice(0,2).map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}${r.miss.length>2?` и ещё ${r.miss.length-2}`:''}</span>`}
+    <span class="lhrs3">${FIG.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${FIG.chev}</span>
+    ${priceBlock(L,r,{pl:true})}
+    ${missTag(r)}
   </button>`};
 function sortedLabs(list,ids){
   if(MV.place) return list.map(L=>({L,d:Math.hypot(L.x-MV.place.x,L.y-MV.place.y)*1.6})).sort((a,b)=>a.d-b.d);
@@ -818,7 +847,7 @@ function renderMSheet(){
     s.style.height='auto';
     s.innerHTML=`<div class="chev-ctl" data-act="mclose" style="color:var(--ink)">${SV.grabDown}</div><div class="mcardwrap">
       <div class="tapl" data-clplace="${L.id}" role="button" tabindex="0" aria-label="Открыть страницу лаборатории">${labHead(L)}</div>
-      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><span class="lhrs2" data-act="hours">${SV.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${SV.chevR}</span><div class="pr2"><b>${fmt(r.p)}</b><span class="mcnt${r.full?'':' p'}">за ${r.full?r.N:`${r.k} из ${r.N}`}${SV.flask(r.full?'var(--light)':'var(--warn-fg)')}</span></div>
+      <div class="lcard" style="margin:0;padding:0;border:0;gap:12px;background:none"><span class="lhrs3" data-act="hours">${FIG.clock}<b>Забор до ${(L.hours&&L.hours[0]||'—19:30').split('—')[1]}</b>${FIG.chev}</span>${priceBlock(L,r,{pl:true})}
       ${r.full?'':`<div class="warn">${SV.alert}<div>${r.miss.length>1?'Анализы недоступны для сдачи:':'Анализ недоступен для сдачи:'}<p>${esc(r.miss.map(id=>{const n=shortName(items[id].name);return /^[А-ЯЁ][а-яё]/.test(n)?n[0].toLowerCase()+n.slice(1):n}).join(', '))}</p></div></div>`}</div>
       <button class="big" data-act="mpick">Выбрать</button></div>${hi()}`;
     $('#m-ctrls').style.bottom=(s.offsetHeight+12)+'px'; $('#m-toggle').hidden=true;
@@ -836,7 +865,7 @@ function renderMSheet(){
   tg.innerHTML=MV.sheet==='full'?`${SV.place}Карта`:`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 4h9M5 8h9M5 12h9M2 4h.01M2 8h.01M2 12h.01"/></svg>Списком`;
   tg.dataset.act=MV.sheet==='full'?'mmap':'mlist';
 }
-function setSheet(st){MV.sheet=st;MV.card=false;renderMSheet();renderMarkers();}
+function setSheet(st){if(MV.card)MV.sel=LAB?LAB.id:null;MV.sheet=st;MV.card=false;renderMSheet();renderMarkers();}
 function renderMap(fresh){
   if(fresh&&MV.keep){fresh=false;MV.keep=false;} // вернулись с «Где»: список остаётся как был (1725:79486)
   if(fresh){
@@ -853,7 +882,7 @@ function selectLab(id,card=true){
   if(card){MV.card=true;renderMSheet();SC.ev('pin');if(!labFor(L,mapIds()).full)SC.ev('pin-partial');}
   if(card==='pin'){ // тап по метке: карта не прыгает, сдвигаем только если метку закроет карточка (Артем, 26.11)
     const [sx,sy]=toScr(L), bot=vpH()-310, top=HDR+40;
-    if(sy>bot||sy<top||sx<40||sx>vpW()-40){MV.x+=Math.max(40-sx,Math.min(0,vpW()-40-sx));MV.y+=sy>bot?bot-sy:sy<top?top-sy:0;clampView();applyView();}
+    if(sy>bot||sy<top||sx<40||sx>vpW()-40){MV.x+=Math.max(40-sx,Math.min(0,vpW()-40-sx));MV.y+=sy>bot?bot-sy:sy<top?top-sy:0;clampView();applyView();} else renderMarkers(); // выбранная метка подсвечивается сразу
     return;
   }
   centerOn(L.x,L.y,Math.max(MV.s,0.8));
@@ -913,7 +942,7 @@ function openBrandSheet(){
       if(!moved)mapTouch(); MV.s=s1; MV.x=cx-wx*s1; MV.y=cy-wy*s1; clampView(); applyView(); moved=true;
     }
   });
-  const end=e=>{pts.delete(e.pointerId); if(pts.size<2&&start&&start.p.length>=2){start=null;pts.clear()} if(!pts.size){vp.classList.remove('drag'); if(!moved&&start&&!e.target.closest('.mk')){ if(MV.card){MV.card=false;renderMSheet();renderMarkers();} else if(MV.searching){MV.searching=false;renderMSheet();} else mapTouch(); } start=null;}};
+  const end=e=>{pts.delete(e.pointerId); if(pts.size<2&&start&&start.p.length>=2){start=null;pts.clear()} if(!pts.size){vp.classList.remove('drag'); if(!moved&&start&&!e.target.closest('.mk')){ if(MV.card){MV.card=false;MV.sel=LAB?LAB.id:null;renderMSheet();renderMarkers();} else if(MV.searching){MV.searching=false;renderMSheet();} else mapTouch(); } start=null;}};
   vp.addEventListener('pointerup',end); vp.addEventListener('pointercancel',end); vp.addEventListener('lostpointercapture',e=>{if(pts.has(e.pointerId)){moved=true;end(e)}}); vp.addEventListener('dragstart',e=>e.preventDefault());
   vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   // sheet drag between peek / half / full
@@ -1030,7 +1059,7 @@ $('#ph').addEventListener('click',e=>{
     case 'mlist': setSheet(MV.sheet==='peek'?'half':'full'); break;
     case 'mfull': setSheet('full'); break;
     case 'mmap': setSheet('half'); break;
-    case 'mclose': MV.card=false; renderMSheet(); renderMarkers(); break;
+    case 'mclose': MV.card=false; MV.sel=LAB?LAB.id:null; renderMSheet(); renderMarkers(); break; // сняли выбор — метка сбрасывается
     case 'mqclear': MV.q='';MV.place=null;MV.searching=true;renderMSheet();renderMarkers();$('#mq').focus(); break;
     case 'f-brand': openBrandSheet(); break;
     case 'brand-ok': closeSheet(); renderMSheet(); renderMarkers(); break;
@@ -1080,7 +1109,7 @@ $('#m-sheet').addEventListener('input',e=>{if(e.target.id!=='mq')return;MV.q=e.t
 $('#m-sheet').addEventListener('focusin',e=>{if(e.target.id==='mq'&&!MV.searching){MV.searching=true;MV.sheet='full';renderMSheet();const i=$('#mq');i.focus();}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.mk||e.target.dataset.cl||e.target.dataset.cat)){e.target.click();return}
-  if(e.key==='Escape'){if(!$('#dlg').hidden)$('#dlg').hidden=true;else if(!$('#dim').hidden)closeSheet();else if(MV.card){MV.card=false;renderMSheet();}}
+  if(e.key==='Escape'){if(!$('#dlg').hidden)$('#dlg').hidden=true;else if(!$('#dim').hidden)closeSheet();else if(MV.card){MV.card=false;MV.sel=LAB?LAB.id:null;renderMSheet();renderMarkers();}}
 });
 window.addEventListener('resize',()=>{if(curScr()==='s-map'){renderMSheet();applyView()}});
 
@@ -1133,6 +1162,7 @@ function wCards(){return $$('#b-where [data-wcl]').map(h=>h.parentElement).filte
 function wInit(){
   const cards=wCards(); if(!cards.length) return;
   cards.forEach(c=>{const k=+c.querySelector('[data-wcl]').dataset.wcl; c.classList.add('wcard'); c.dataset.k=k; c.dataset.o=k; if(WNOPTS.has(k)) c.dataset.nopts=1;
+    if(WLABS[k].brand!=='rem'){const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(/^\d+ отзыв/.test(n.nodeValue.trim())){let e=n.parentElement;while(e.parentElement&&e.parentElement.textContent.trim().length<24)e=e.parentElement;e.style.display='none';break}}} // 4702:65515: у сетевой лабы на выборке без рейтинга
     const rt=WRATE[k]; if(rt){const tw=document.createTreeWalker(c,NodeFilter.SHOW_TEXT); let n; while((n=tw.nextNode())){const v=n.nodeValue.trim(); if(v==='4,5') n.nodeValue=String(rt[0]).replace('.',','); else if(/^\d+ отзыв/.test(v)) n.nodeValue=plRev(rt[1]);}}});
   const box=cards[0].parentElement; box.classList.add('wbox');
   const s=$('#b-where [data-act=sort]'); if(!s) return;
@@ -1147,7 +1177,7 @@ function wChipsHTML(){
   // без шеврона — переключатель (вкл: крестик); с шевроном — открывает экран «Где», активный с числом мест
   const c=(act,on,icon,label,geo,badge)=>`<div style="${WCH.st}" class="wfc${on?' on':''}" data-act="${act}" role="button" aria-pressed="${on}">${icon}<div style="${WCH.lb}">${label}</div>${geo?(badge||'')+SV.chevD:(on?X:'')}</div>`;
   const n=geoN(DF);
-  return c('d-pts',DF.pts,WCH.coin,'Оплата баллами')+c('d-full',DF.full,OKI,'Всё в наличии')+c('d-geo',n>0,WCH.pin,'Где',true,n?`<span class="gbadge">${n}</span>`:'');
+  return c('d-pts',DF.pts,WCH.coin,'Оплата баллами')+c('d-geo',n>0,WCH.pin,'Где',true,n?`<span class="gbadge">${n}</span>`:'');
 }
 function wMeta(c,ids,id){const k=+c.dataset.k, W=wlab(k), g=WGEO[k];
   return {c,k,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(W,x)))&&geoOk(DF,g.m,g.d),p:id?labPrice(W,id):0,rt:WRATE[k]?WRATE[k][0]:0,rv:WRATE[k]?WRATE[k][1]:0,dm:mParse(WLABS[k].md),o:+c.dataset.o}}
