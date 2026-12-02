@@ -37,13 +37,6 @@ const CLBRAND={
     svc:[['МРТ позвоночника (один отдел)',4800,'сегодня, 21:00'],['Консультация гинеколога + УЗИ малого таза',6200,'завтра, 10:30'],['Первичный приём кардиолога',3500,'завтра, 12:00',true],['ФГДС / Гастроскопия желудка',6500,'суббота, 28 ноя, 21:00'],['МРТ головного мозга (+ придаточных пазух носа)',6000,'сегодня, 14:00']],
     doctors:[['Вилков Алексей Юрьевич','Терапевт · Хирург · Акушер-гинеколог'],['Смирнова Ольга Петровна','Эндокринолог · стаж 12 лет']],promo:['МРТ днём по ночной цене','До 30 ноября']}
 };
-const CLPOLY={kind:'free',name:'Городская поликлиника № 51',addr:'пр. Космонавтов, д. 33–35',metro:'Московская',mc:'#0078C9',md:'1,8 км',rate:'4.0',rcount:'1 300 отзывов',
-  ach:[['medal','Бесплатно по ОМС'],['thumb','Поликлиника для взрослых']],
-  about:'Городская поликлиника № 51 Московского района — государственная поликлиника для взрослых. Приём бесплатно по полису ОМС, есть и платные услуги. Больше 200 врачей, в том числе травматолог-ортопед, невролог, врач УЗИ и функциональной диагностики.',
-  phone:'+7 (812) 241-28-33',sched:'Пн – пт, с 8:00 до 20:00',today:'08:00 – 20:00',wd:'08:00 – 20:00',we:'Уточняйте',hero:'h-poly',map:'m-poly',
-  svc:[['Приём участкового терапевта',null],['Приём невролога',1800],['Приём травматолога-ортопеда',null],['УЗИ органов брюшной полости',1600],['ЭКГ',null]],
-  an:[['Пролактин',310,'hormones-03'],['Клинический анализ крови',null,'general-01'],['Креатинин',290,'x-creat'],['Общий анализ крови с лейкоцитарной формулой',560,'hematology-02'],['Общий анализ крови без лейкоформулы + СОЭ',null,'general-02']],
-  doctors:[['Козлова Марина Андреевна','Терапевт участковый'],['Орлов Дмитрий Сергеевич','Травматолог-ортопед']],promo:null};
 /* филиал из «Моих записей» (Figma 676:27687): Инвитро на Кушелевской, цены с zoon и Яндекс Карт */
 const KUSH={blood:250,id:'kush',w:1,x:MC[0]+40,y:MC[1]-60,brand:BRANDS[0],n:'Инвитро на Кушелевской дороге',a:'Кушелевская дорога, д. 6, к. 1, стр. 1',metro:'Лесная',mc:'#D6083B',md:'1,3 км',rate:'5,0',rev:1,cov:1,f:1.05,pts:true,hours:['7:30—17:00','8:00—14:00'],
   px:{'Клинический анализ крови':835,'Ферритин':955,'Тиреотропный гормон':570,'25-ОН витамин D':2175,'Глюкоза':290,'Гликированный гемоглобин':975,'Креатинин':310,'Пролактин':750,'Холестерин общий':350}};
@@ -56,7 +49,6 @@ const CLREV=[
 ];
 /* место = лаборатория из корзинной модели (L) + шаблон сети */
 function clPlace(src){
-  if(src==='poly') return Object.assign({key:'poly',L:null},CLPOLY);
   const L=src==='kush'?KUSH:(typeof src==='string'&&src.startsWith('w')?clW(+src.slice(1)):LABS.find(x=>x.id===src));
   const B=CLBRAND[L.brand.k];
   const kushB=L===KUSH?{rate:'5.0',rcount:'1 оценка'}:L.brand.k==='rem'?{}:{ /* Рэмси — рейтинг из макета 620:22245 */rate:L.rate?String(L.rate).replace(',','.'):B.rate,rcount:L.rev?`${L.rev} ${plural(L.rev,'отзыв','отзыва','отзывов')}`:B.rcount};
@@ -222,14 +214,14 @@ function openClinic(src,ctx,tab){
   go(clView(src,ctx,tab));
   SC.ev('clinic'+(ctx?'-ctx':''));
 }
-function clSetLab(L){LAB=L;[...cart.keys()].forEach(x=>{cart.get(x).on=labHas(L,x)})}
+function clSetLab(L){LAB=L} // предпочтение корзины, галочки не трогаем (ТЗ 2.6)
 function clAct(kind,id){
   const P=clPlace(CL.src), L=P.L, nm=shortName(items[id].name);
   if(kind==='rm'){delCart(id);if(!cart.size)LAB=null;clRefreshList();toast(`${nm} убран из корзины`);SC.ev('cl-rm');return}
-  if(kind==='here'){if(!LAB){clSetLab(L);clRefreshList();toast(`Сдаёте в ${L.n}`);return} replaceSheet(id,L,()=>{clSetLab(L);clRefreshList()});return}
+  if(kind==='here'){clSetLab(L);clRefreshList();toast(`Сдадите в ${L.n}`);SC.ev('cl-here');return} // без «Заменить филиал?» — шторка удалена из макетов
   if(kind==='one'){startOne(id,L);return}
   const add=()=>{clSetLab(L);addCart(id);cart.get(id).on=true;clRefreshList();toast('Добавили в корзину');SC.ev('cl-add')}; // апсейла с детальки клиники нет (решение 23.11)
-  if(LAB&&LAB.id!==L.id&&cart.size) replaceSheet(id,L,add); else add();
+  add();
 }
 $('#ph').addEventListener('click',e=>{
   const t=e.target.closest('[data-cla],[data-cltab],[data-wcl],[data-clplace]'); if(!t||t.closest('#dlg')) return;
@@ -237,7 +229,7 @@ $('#ph').addEventListener('click',e=>{
   if(d.clplace){if(e.target.closest('[data-act]'))return;openClinic(d.clplace,null);return}
   if(d.cla){e.stopPropagation();clAct(d.cla,d.id);return}
   if(d.cltab){CL.tab=d.cltab;cur.tab=CL.tab;renderClinic(true);const s=$('#s-clinic'),tb=$('#cl-tabs');const pin=tb.offsetTop-s.querySelector('.hdr').offsetHeight;if(s.scrollTop>pin||d.cltab!=='info')s.scrollTop=pin;SC.ev('cltab:'+d.cltab);return}
-  if(d.wcl!==undefined){if(e.target.closest('[data-act],[data-clinic-add]'))return;openClinic(d.wcl==='free'?'poly':'w'+d.wcl,cur.id);return}
+  if(d.wcl!==undefined){if(e.target.closest('[data-act],[data-clinic-add]'))return;openClinic('w'+d.wcl,cur.id);return}
 });
 $('#ph').addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t||t.closest('#dlg')) return;

@@ -60,7 +60,7 @@ function moPrice(o){
 const moTitle=o=>`<div class="mo-tp"><b>Заказ анализов</b>${moPrice(o)}</div>`;
 const moPlq=(cls,icn,t,s)=>`<div class="mo-plq ${cls}">${icn}<div><b>${t}</b>${s?`<span>${s}</span>`:''}</div></div>`;
 const COIN_O='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3AA00" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 15.6V8.4l4.8 7.2V8.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const moPts=o=>moCancelled(moSt(o))?(o.pts?`<div class="mo-plq p-green">${MOI.checkC}<div><b>${o.pts} ${SV.coinY} баллов возвращены на ваш баланс</b></div></div>`:'')
+const moPts=o=>moCancelled(moSt(o))?(o.pts&&o.burnt?`<div class="mo-plq p-red">${SV.alert}<div><b>${o.pts} ${SV.coinY} баллов не вернулись</b><span>Их срок действия истёк</span></div></div>`:o.pts?`<div class="mo-plq p-green">${MOI.checkC}<div><b>${o.pts} ${SV.coinY} баллов возвращены на ваш баланс</b></div></div>`:'')
   :(o.pts?`<div class="mo-plq p-yellow">${COIN_O}<div><b>Оплачено частично ${SV.coinY} баллами</b></div></div>`:'');
 const moWaitPlq=o=>moPlq('p-blue',MOI.clock,`Осталось ${moLeft(o)} ${plural(moLeft(o),'день','дня','дней')} для сдачи`,`Последний день — ${MON(moLast(o))}`);
 const moLastTx=o=>`<p class="mo-sub sm">Последний день — ${MON(moLast(o))}</p>`; // Figma 676:35242, 689:40236
@@ -77,7 +77,7 @@ const moMeta=o=>`<div class="mo-meta"><div><b>Пациент:</b> ${esc(o.patien
 function moCoin(o){
   const s=moSt(o), cnc=moCancelled(s)||s==='cancelling'||s==='expired'; // в 1703:77323 «начислены 200» — похоже на копию из «в работе», за несданный заказ баллы не начисляем
   const n=cnc?0:(s==='partial'?o.ids.length-1:o.ids.length)*PTS_PER;
-  return `<div class="mo-coin"><span>${cnc?'Баллы не начислены, так как запись отменена.':'За эту запись вам начислены баллы.'}</span><b>${fmt0(n)}${SV.coinY}</b></div>`;
+  return `<div class="mo-coin"><span>${cnc?`${s==='expired'?'Баллы не начислены, так как срок сдачи истёк.':'Баллы не начислены, так как запись отменена.'}`:'За эту запись вам начислены баллы.'}</span><b>${fmt0(n)}${SV.coinY}</b></div>`;
 }
 const moName=id=>({'general-01':'Клинический анализ крови с лейкоформулой и СОЭ','hormones-01':'Тиреотропный гормон (ТТГ)'})[id]||items[id].name.split(' (')[0];
 function moCard(o,k){
@@ -205,7 +205,9 @@ $('#ph').addEventListener('click',e=>{
   if(d.motopic){closeSheet();toast(`Откроем чат поддержки: «${d.motopic}»`);return}
   const a=d.act;
   if(a==='mo-support'){moSupport();SC.ev('mo-support');return}
-  if(a==='mo-cancel'){const o=ORDERS[cur.i];dialog('Отменить запись?',`Отправим запрос в лабораторию. Когда она подтвердит отмену, вернём ${fmt(o.total)} на карту •• ${o.card}${o.pts?`, а ${o.pts} баллов — на баланс`:''}.`,[['Отменить запись',()=>{o.st='cancelling';renderOrder();toast('Отправили запрос на отмену');SC.ev('mo-cancel')}],['Не отменять',()=>{}]]);return}
+  if(a==='mo-cancel'){moCancelSheet(ORDERS[cur.i]);SC.ev('mo-cancel-sheet');return}
+  if(a==='mo-cxl-yes'){const o=ORDERS[cur.i];moCancelDone(o);return}
+  if(a==='mo-cxl-ok'){const o=ORDERS[cur.i];closeSheet();o.st='cancelling';renderOrder();SC.ev('mo-cancel');return}
   if(a==='mo-howres'){toast('Результаты выдадут в лаборатории по паспорту или пришлют на почту из личного кабинета лаборатории');return}
   if(a==='mo-map'||a==='mo-route'){toast('Откроем маршрут в картах');return}
   if(a==='mo-call'){toast('Позвоним в лабораторию');return}
@@ -213,3 +215,35 @@ $('#ph').addEventListener('click',e=>{
   if(a==='mo-dl'){toast('Откроем PDF с результатом');return}
   if(d.ordopen!==undefined){if(e.target.closest('button,[data-act],a'))return;go({s:'order',i:+d.ordopen});SC.ev('mo-detail');return}
 });
+
+/* Флоу отмены (Figma 5406:84577 → 84818/85482/87145 → 86718 → 86220/86334): две шторки вместо диалога.
+   Вариант баллов переключается над телефоном («Баллы в заказе»): действуют / сгорели / без баллов. */
+const MO_PTS=[['ok','Баллы действуют'],['burnt','Баллы сгорели'],['none','Без баллов']];
+function moPtsMode(o){return !o.pts?'none':o.burnt?'burnt':'ok'}
+function moCancelSheet(o){
+  const m=moPtsMode(o);
+  const plq=m==='ok'?moPlq('p-green',MOI.checkC,`${o.pts} ${SV.coinY} баллов вернутся на ваш баланс`,'Срок действия останется прежним')
+    :m==='burnt'?moPlq('p-red',SV.alert,`${o.pts} ${SV.coinY} баллов не вернутся`,'Их срок действия истёк. Деньги вернём полностью'):'';
+  openSheet(`<div class="sbody"></div><div class="sfoot chgs"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="sh" style="font-size:22px;line-height:28px">Отменить заказ?</div>
+    <p class="chgp">Вы уверены, что хотите отменить запись?</p>${plq?`<div class="mo-plqs" style="margin:-8px 0 24px">${plq}</div>`:''}
+    <button class="big wide y" data-act="mo-cxl-yes">Отменить заказ</button><button class="lnk y" data-act="close">Не отменять</button>${hi()}</div>`);
+}
+function moCancelDone(o){ // 5406:86718
+  const m=moPtsMode(o);
+  openSheet(`<div class="sbody"></div><div class="sfoot chgs mo-cxl"><div class="chev-ctl" data-act="mo-cxl-ok" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="mo-cxl-im">${SUCCESS}</div>
+    <div class="sh" style="font-size:22px;line-height:28px">Заказ отменен</div>
+    <p class="chgp">Мы отправили запрос на отмену вашей записи в лабораторию</p>
+    ${m==='ok'?`<div class="mo-plqs" style="margin:-8px 0 24px">${moPlq('p-green',MOI.checkC,`${o.pts} ${SV.coinY} баллов возвращены на ваш баланс`,'')}</div>`:''}
+    <button class="big wide y" data-act="mo-cxl-ok">Хорошо</button>${hi()}</div>`);
+}
+function moPtsSel(){
+  const w=$('#mopts-ctl'); if(!w) return;
+  const o=cur&&cur.s==='order'?ORDERS[cur.i]:null;
+  w.hidden=!(o&&['new','wait'].includes(moSt(o))); if(w.hidden) return;
+  if(o._pts0===undefined) o._pts0=o.pts||500;
+  $('#mopts').value=moPtsMode(o);
+}
+$('#mopts').innerHTML=MO_PTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('#mopts').addEventListener('change',e=>{const o=ORDERS[cur.i];const v=e.target.value;o.pts=v==='none'?0:(o._pts0||500);o.burnt=v==='burnt';renderOrder();});
