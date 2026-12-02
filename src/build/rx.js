@@ -41,8 +41,8 @@ function rxAct(a){
 /* =================== ИНАПП «Анализы рядом с домом» (ТЗ 2.12.2; Figma 5798:101829, тёмная 5798:104324) ===================
    Показывается на главной при следующем входе после записи к врачу. В прототипе: ссылка #inapp и сценарий. */
 function openInapp(){
-  openSheet(`<div class="sbody"></div><div class="sfoot chgs inapp"><div class="ia-top"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div><button class="ia-x" data-act="close" aria-label="Закрыть"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="ia-art"><i class="nc-disc"></i><i class="ia-basket" style="background-image:url(${ASSET.basket})"></i></div>
+  openSheet(`<div class="sbody"></div><div class="sfoot chgs inapp">
+    <div class="ia-art"><button class="ia-x" data-act="close" aria-label="Закрыть"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><i class="nc-disc"></i><i class="ia-basket" style="background-image:url(${ASSET.basket})"></i></div>
     <div class="sh" style="font-size:22px;line-height:28px">Анализы рядом с домом</div>
     <p class="chgp" style="margin-bottom:16px">Выберите анализы и удобную лабораторию.</p>
     ${PL?`<div class="ia-pts">${SV.coinY}<span>Баллы, полученные за записи, можно потратить на оплату части заказа</span></div>`:''}

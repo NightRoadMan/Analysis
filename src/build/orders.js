@@ -77,7 +77,7 @@ const moMeta=o=>`<div class="mo-meta"><div><b>Пациент:</b> ${esc(o.patien
 function moCoin(o){
   const s=moSt(o), cnc=moCancelled(s)||s==='cancelling'||s==='expired'; // в 1703:77323 «начислены 200» — похоже на копию из «в работе», за несданный заказ баллы не начисляем
   const n=cnc?0:(s==='partial'?o.ids.length-1:o.ids.length)*PTS_PER;
-  return `<div class="mo-coin"><span>${cnc?`${s==='expired'?'Баллы не начислены, так как срок сдачи истёк.':'Баллы не начислены, так как запись отменена.'}`:'За эту запись вам начислены баллы.'}</span><b>${fmt0(n)}${SV.coinY}</b></div>`;
+  return `<div class="mo-coin"><span>${cnc?`${s==='expired'?'Баллы не начислены, так как срок сдачи истёк.':'Баллы не начислены, так как запись отменена.'}`:(s==='new'||s==='wait')?'Начислим баллы после сдачи анализов.':'За эту запись вам начислены баллы.'}</span><b>${fmt0(n)}${SV.coinY}</b></div>`;
 }
 const moName=id=>({'general-01':'Клинический анализ крови с лейкоформулой и СОЭ','hormones-01':'Тиреотропный гормон (ТТГ)'})[id]||items[id].name.split(' (')[0];
 function moCard(o,k){
@@ -126,7 +126,7 @@ function renderOrders(){
   $$('#s-orders [data-motab]').forEach(b=>{const on=b.dataset.motab===MO.tab;b.setAttribute('aria-selected',String(on));b.classList.toggle('on',on)});
   $('#mo-body').innerHTML=MO.tab==='rec'?ORDERS.map(moCard).join('')+moDoctorCards() // чипсы «Все / Записи / Анализы» убраны (Артем, 26.11; 676:36719)
     :`<div class="empty" style="margin:0 16px"><b>Заявки к врачам</b><span>Здесь заявки, которые клиника ещё не подтвердила. Заказы анализов сюда не попадают: они сразу во вкладке «Записи».</span></div>`;
-  moSel();
+  moSel();moPtsSel();
 }
 /* детали заказа (Figma 676:38380 … 719:22046) */
 function moTopPlaque(o){
@@ -167,7 +167,7 @@ function renderOrder(){
     ${canCancel||s==='expired'||s==='work'?'':'<div class="mo-line"></div>'}
     ${moMeta(o)}
   </div>`;
-  moSel();
+  moSel();moPtsSel();
 }
 /* переключатель статуса заказа над телефоном — только на экранах «Моих записей» */
 function moSel(){
@@ -206,8 +206,8 @@ $('#ph').addEventListener('click',e=>{
   const a=d.act;
   if(a==='mo-support'){moSupport();SC.ev('mo-support');return}
   if(a==='mo-cancel'){moCancelSheet(ORDERS[cur.i]);SC.ev('mo-cancel-sheet');return}
-  if(a==='mo-cxl-yes'){const o=ORDERS[cur.i];moCancelDone(o);return}
-  if(a==='mo-cxl-ok'){const o=ORDERS[cur.i];closeSheet();o.st='cancelling';renderOrder();SC.ev('mo-cancel');return}
+  if(a==='mo-cxl-yes'){const o=ORDERS[cur.i];o.st='cancelling';renderOrder();const sc=$('#s-order');if(sc)sc.scrollTop=0;moCancelDone(o);return} // запрос на отмену отправлен — любое закрытие шторки оставляет «Отменяем заказ»
+  if(a==='mo-cxl-ok'){closeSheet();SC.ev('mo-cancel');return}
   if(a==='mo-howres'){toast('Результаты выдадут в лаборатории по паспорту или пришлют на почту из личного кабинета лаборатории');return}
   if(a==='mo-map'||a==='mo-route'){toast('Откроем маршрут в картах');return}
   if(a==='mo-call'){toast('Позвоним в лабораторию');return}
@@ -230,7 +230,7 @@ function moCancelSheet(o){
     <button class="big wide y" data-act="mo-cxl-yes">Отменить заказ</button><button class="lnk y" data-act="close">Не отменять</button>${hi()}</div>`);
 }
 function moCancelDone(o){ // 5406:86718
-  const m=moPtsMode(o);
+  const m=o.pts?(o.burnt?'burnt':'ok'):'none';
   openSheet(`<div class="sbody"></div><div class="sfoot chgs mo-cxl"><div class="chev-ctl" data-act="mo-cxl-ok" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="mo-cxl-im">${SUCCESS}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Заказ отменен</div>

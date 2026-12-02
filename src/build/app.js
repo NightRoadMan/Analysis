@@ -70,8 +70,8 @@ const FIG={
 let PL=true; // у пользователя есть баллы (переключатель «Баллы» над телефоном)
 const NAP=0.8; // скидка НаПоправку у обычных клиник
 const plOff=p=>PL?ptsOff(p):0;
-const ptsFor=(L,n)=>L&&L.pts&&(!isClinic(L)||bkMode(n)==='rtz'); // у обычной клиники баллы только при онлайн-записи (ТЗ 2.7.2, 2.7.4)
-function priceBlock(L,r,o){o=o||{};const p=r.p, cl=isClinic(L), old=cl?r10(p/NAP):0, off=o.pl&&ptsFor(L,r.N)?plOff(p):0;
+const ptsFor=(L,n)=>L&&L.pts&&(!isClinic(L)||(n===1&&bkMode(n)==='rtz')); // у обычной клиники баллы только при онлайн-записи (ТЗ 2.7.2, 2.7.4)
+function priceBlock(L,r,o){o=o||{};const p=r.p, cl=isClinic(L), old=cl?r10(p/NAP):0, off=o.pl&&ptsFor(L,r.k)?plOff(p):0;
   const cnt=r.full?'':`<span class="pcnt">за ${r.k} из ${r.N}${FIG.flask()}</span>`;
   const nap=cl?`<span class="pln">${FIG.heart}<span>−20% от НаПоправку</span>${FIG.info}</span>`:'';
   if(off) return `<div class="pblk pl"><div class="pr1"><b>${fmt(p-off)}</b><s>${fmt(p)}</s>${cnt}</div><span class="pln"><span>с учетом −${off}</span>${FIG.coin}<span>баллов</span>${FIG.info}</span>${nap}</div>`;
@@ -338,9 +338,9 @@ function renderAn(){
 /* Состояния главной витрины (ТЗ 2.1.2, Figma 562:44816, 5496:95701, 5763:101664) — переключатель «Витрина» над телефоном */
 const VIT_OPTS=[['std','Стандартно'],['pop','Меньше 3 плиток: только популярные'],['sec','Без плиток и популярных: выборки по городу'],['nocity','В городе нет анализов']];
 let VIT='std';
-const SEC_CATS=['vitamins','biochemistry','hormones','hematology','infections','general','allergy','tumor_markers'];
 function anSections(){ // 5496:95701: секции по категориям, до 6 анализов, «Показать все» → категория в нужном чипсе
-  return SEC_CATS.filter(c=>cats[c]).map(c=>{const list=cats[c].items.map(id=>items[id]).sort((x,y)=>y.clinics-x.clinics).slice(0,6);
+  const seen=new Set();
+  return TILES.filter(c=>cats[c]).map(c=>{const list=cats[c].items.map(id=>items[id]).filter(i=>i.cat===c&&!seen.has(i.name)&&seen.add(i.name)).sort((x,y)=>y.clinics-x.clinics).slice(0,6); // только профильные анализы, без повторов, порядок как у плиток
     return `<div class="sec slist apop"><div class="sh">${esc(cats[c].title)}</div><div class="rows3">${list.map(i=>rowHTML(i,'full')).join('')}</div><button class="ashow" data-cat="${c}">Показать все ${SV.chevR}</button></div>`}).join('');
 }
 function renderAnBody(){
@@ -362,7 +362,7 @@ function ncCitySheet(){
     <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Выберите город</div>
     <div class="rows">${['Москва','Санкт-Петербург','Казань'].map(c=>`<button class="row" data-act="nc-pick"><span>${c}</span><span style="color:var(--light)">${SV.chevR}</span></button>`).join('')}</div>
-  </div></div><div class="sfoot">${hi()}</div>`);
+  ${hi()}</div></div>`);
 }
 function vitSel(){const w=$('#vit-ctl'); if(w) w.hidden=CUR_ID!=='s-an';}
 function anBar(){
@@ -597,7 +597,7 @@ function renderCart(){
     ${(()=>{const off=ptsFor(LAB,t.ids.length)?plOff(t.total):0; // «Корзина при ПЛ» 4701:64944
       return off?`<div class="tot pl"><span>Итого</span><div class="tr"><span class="pr"><b>${fmt(t.total-off)}</b><s>${fmt(t.total)}</s></span><span class="pln"><span>с учетом −${off}</span>${FIG.coin}<span>баллов</span>${FIG.info}</span></div></div>`
       :`<div class="tot"><span>Итого</span><span class="pr">${OT}<b style="font-size:18px">${fmt(t.total)}</b></span></div>`})()}
-    ${!LAB||(isClinic(LAB)&&bkMode(t.ids.length)==='call')?'':`<div class="ptsrow"><div class="tx"><b>Начислим баллы</b><span>после сдачи в лаборатории-партнёре</span></div><span class="ptp lg">+${fmt0(t.ids.length*PTS_PER)}${SV.coinY}</span></div>`}
+    ${!LAB||(isClinic(LAB)&&bkMode(t.ids.length)==='call')?'':`<div class="ptsrow"><div class="tx"><b>Начислим баллы</b><span>${isClinic(LAB)?"после приёма в клинике":"после сдачи в лаборатории-партнёре"}</span></div><span class="ptp lg">+${fmt0(t.ids.length*PTS_PER)}${SV.coinY}</span></div>`}
   </div>
   <button class="csec pickrow" data-act="prep" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.prep})"></span><span class="tx"><b>Подготовка к анализам</b><span>Чтобы результаты были точными</span></span><span>${SV.chevR}</span></button>
   <div class="csec slist"><div class="sh" style="font-size:22px;line-height:28px">Часто добавляют к этим анализам</div><div class="rows3">${cartRecs(ids).map(i=>rowHTML(i,'full')).join('')}</div></div>`;
@@ -612,9 +612,9 @@ function renderPageFooter(id){
   } else if(id==='s-pat'){
     f.innerHTML=`<button class="big wide two" data-act="patnext"><span class="t">Продолжить</span>${CHEVW}</button>${hi()}`;
   } else if(id==='s-co'){
-    const t=cartTotals(), pts=ptsOff(t.total), pay=t.total-(PAY.usePts?pts:0);
+    const t=cartTotals(), pts=coPts(t), pay=t.total-(PAY.usePts?pts:0);
     const bal=String(BALANCE).replace(/\B(?=(\d{3})+(?!\d))/g,nb);
-    f.innerHTML=`<div class="pts-row${pts?'':' dis'}"><button class="sw${PAY.usePts&&pts?' on':''}" data-act="pts" role="switch" aria-checked="${!!(PAY.usePts&&pts)}" aria-label="Списать баллы" ${pts?'':'disabled'}></button><div class="tx"><b>Списать ${fmt(PTS_FIX)} баллами</b><span>${pts?`У вас ${SV.coinY} ${bal} баллов`:BALANCE<PTS_FIX?`Нужно ${PTS_FIX} баллов, у вас ${SV.coinY} ${bal}`:`Доступно для заказа дороже ${fmt(PTS_FIX)}`}</span></div></div>
+    f.innerHTML=`${PL&&ptsFor(curLab(),t.ids.length)?'':'<!--'}<div class="pts-row${pts?'':' dis'}"><button class="sw${PAY.usePts&&pts?' on':''}" data-act="pts" role="switch" aria-checked="${!!(PAY.usePts&&pts)}" aria-label="Списать баллы" ${pts?'':'disabled'}></button><div class="tx"><b>Списать ${fmt(PTS_FIX)} баллами</b><span>${pts?`У вас ${SV.coinY} ${bal} баллов`:BALANCE<PTS_FIX?`Нужно ${PTS_FIX} баллов, у вас ${SV.coinY} ${bal}`:`Доступно для заказа дороже ${fmt(PTS_FIX)}`}</span></div></div>${PL&&ptsFor(curLab(),t.ids.length)?'':'-->'}
       <button class="big wide paybtn" data-act="pay" ${PAY.consent?'':'disabled'}><span>Оплатить ${fmt(pay)}</span><span class="sep"></span><span class="bn">${SV.coinY}+${fmt0(t.ids.length*PTS_PER)}</span></button>${hi()}`;
   } else if(id==='s-res'){
     f.innerHTML=`<button class="big wide" data-act="resok">Даю согласие</button><button class="lnk" data-act="resskip">Пропустить</button>${hi()}`;
@@ -684,31 +684,32 @@ function patValid(){
 /* ---------- checkout ---------- */
 const PTS_FIX=500; // списать можно только ровно 500 баллов: это и минимум, и максимум
 const ptsOff=total=>BALANCE>=PTS_FIX&&total>PTS_FIX?PTS_FIX:0;
+const coPts=t=>PL&&ptsFor(curLab(),t.ids.length)?ptsOff(t.total):0; // на оплате: баллы только если доступны у филиала и включены (ТЗ 2.7.3 п.3)
 function renderCO(){
   const t=cartTotals();
   const pm=[
     ['card','Банковской картой',`<svg width="34" height="26" viewBox="0 0 34 26"><rect x="1" y="2" width="28" height="19" rx="3" fill="#D7D9DE"/><rect x="1" y="6" width="28" height="3.5" fill="#B5B9C2"/><rect x="4" y="13" width="9" height="3" rx="1" fill="#fff"/><circle cx="27" cy="20" r="6" fill="#6ABF68"/><path d="M27 17v6M24 20h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`],
     ['sbp','Оплата СБП',`<svg width="34" height="26" viewBox="0 0 34 26"><path d="M3 4.5 7.6 13v5.2L3 22Z" fill="#5B57A2"/><path d="m11.6 9.4 4.3-2.6 8.8-.1-13.1 8Z" fill="#D90751"/><path d="M11.6 8.9v9.6L7.6 13Z" fill="#FAB718"/><path d="M24.7 6.7 15.9 12 11.6 9.4 3 4.5Z" fill="#ED6F26"/><path d="M11.6 18.5V13.6l-4-2.5 8.3 5Z" fill="#63B22F"/><path d="m15.9 16.2 8.8 5.4H11.6l-8.6-.1Z" fill="#1487C9"/><path d="M11.6 21.6v-3.1l4.3-2.3 8.8 5.4Z" fill="#017F36"/></svg>`]];
   $('#co-body').innerHTML=`
-  <div class="csec"><button class="ttl${PAY.brkOpen?' open':''}" data-act="brk"><span>Итого</span><span class="v">${fmt(t.total-(PAY.usePts?ptsOff(t.total):0))}${SV.chevUp}</span></button>
-    ${PAY.brkOpen?`<div class="brk">${t.ids.map(id=>`<div><span>${esc(shortName(items[id].name))}</span><b>${fmt(labPrice(curLab(),id))}</b></div>`).join('')}${t.blood?`<div><span>Взятие крови из вены</span><b>${fmt(t.blood)}</b></div>`:''}${PAY.usePts&&ptsOff(t.total)?`<div class="ptsl"><span>Оплата баллами</span><b>−${fmt(ptsOff(t.total))}</b></div>`:''}</div>`:''}
+  <div class="csec"><button class="ttl${PAY.brkOpen?' open':''}" data-act="brk"><span>Итого</span><span class="v">${fmt(t.total-(PAY.usePts?coPts(t):0))}${SV.chevUp}</span></button>
+    ${PAY.brkOpen?`<div class="brk">${t.ids.map(id=>`<div><span>${esc(shortName(items[id].name))}</span><b>${fmt(labPrice(curLab(),id))}</b></div>`).join('')}${t.blood?`<div><span>Взятие крови из вены</span><b>${fmt(t.blood)}</b></div>`:''}${PAY.usePts&&coPts(t)?`<div class="ptsl"><span>Оплата баллами</span><b>−${fmt(coPts(t))}</b></div>`:''}</div>`:''}
   </div>
   <div class="csec"><div class="sh" style="font-size:22px;line-height:28px">Способы оплаты</div>
     <div>${pm.map(([k,n,svg])=>`<button class="pay" data-pm="${k}"><span class="pi">${svg}</span><span class="pn">${n}</span><span class="radio${PAY.method===k?' on':''}"></span></button>`).join('')}</div>
     <button class="consent" data-act="consent"><span class="cb y${PAY.consent?' on':''}"><i>${SV.tick}</i></span><span>Даю <u>согласие</u> на обработку моих персональных данных</span></button>
   </div>`;
 }
-let PAID=null;
+let PAID=null, PAY_T=0;
 function pay(){
   if(CHG.pay==='price'&&!CHG.priceAck){chgPaySheet();SC.ev('chg-pay');return} // 3652:46358
-  const t=cartTotals(); const total=t.total-(PAY.usePts?ptsOff(t.total):0);
+  const t=cartTotals(); const total=t.total-(PAY.usePts?coPts(t):0);
   $('#loader').hidden=false;
-  setTimeout(()=>{
+  clearTimeout(PAY_T);PAY_T=setTimeout(()=>{
     $('#loader').hidden=true;
     if(CHG.pay==='wait'){go({s:'wait'});return} // 3579:45604
-    if(CHG.pay==='fail'){const fp=PAY.usePts?ptsOff(cartTotals().total):0,b=$('#fail-pts');b.hidden=!fp;if(fp)b.innerHTML=`${SV.coinY}<span>Вернули ${fp} ${plural(fp,'балл','балла','баллов')} за этот заказ</span>`;go({s:'fail'});return} // 439:112254
+    if(CHG.pay==='fail'){const fp=PAY.usePts?coPts(cartTotals()):0,b=$('#fail-pts');b.hidden=!fp;if(fp)b.innerHTML=`${SV.coinY}<span>Вернули ${fp} ${plural(fp,'балл','балла','баллов')} за этот заказ</span>`;go({s:'fail'});return} // 439:112254
     const d=new Date(); d.setDate(d.getDate()+14);
-    PAID={lab:curLab(),total,ids:t.ids.slice(),until:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),untilD:d,pts:PAY.usePts?ptsOff(t.total):0};
+    PAID={lab:curLab(),total,ids:t.ids.slice(),until:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),untilD:d,pts:PAY.usePts?coPts(t):0};
     PAID.order=addOrder(PAID); // заказ сразу в «Моих записях» со статусом «Оформляем заказ»
     if(!ONE) t.ids.forEach(id=>cart.delete(id));
     resetTo({s:'res'});
@@ -749,7 +750,7 @@ const IC_X='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="
 const IC_OK='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 function callClinic(L){ // в прототипе звонок имитируем, после него спрашиваем, записались ли
   SC.ev('call');
-  setTimeout(()=>openSheet(`<div class="sbody"></div><div class="sfoot callq"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+  clearTimeout(PAY_T);PAY_T=setTimeout(()=>openSheet(`<div class="sbody"></div><div class="sfoot callq"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
     <div class="sh" style="font-size:22px;line-height:28px">Удалось записаться?</div>
     <div class="callq2"><button class="big cq-yes" data-act="call-yes">${IC_OK}Да</button><button class="big cq-no" data-act="call-no">${IC_X}Нет</button></div>
     <button class="big wide cq-miss" data-act="call-miss">${IC_MISS}Не дозвонились</button>${hi()}</div>`),900);
@@ -808,7 +809,7 @@ function renderMarkers(){
   else {const L=LABS[0], sx=MV.x+(L.x+60)*MV.s, sy=MV.y+(L.y+90)*MV.s; html+=`<div class="ppin me" style="left:${sx}px;top:${sy}px" aria-label="Вы здесь"></div>`} // 439:110224: «я здесь» видно сразу
   layer.innerHTML=html;
 }
-const pinP=(L,r)=>r.p-(ptsFor(L,r.N)?plOff(r.p):0);
+const pinP=(L,r)=>r.p-(ptsFor(L,r.k)?plOff(r.p):0);
 function mk(L,ids){
   const r=labFor(L,ids), [sx,sy]=toScr(L);
   if(sx<-80||sx>vpW()+80||sy<-40||sy>vpH()+60) return '';
@@ -1274,7 +1275,7 @@ NOANIM=false;
 (function(){
   const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   const ferr=()=>(POP8.find(i=>/^Ферритин/.test(i.name))||POP8[0]).id;
-  function fresh(){chgReset();VIT='std';$('#vit').value='std';HIST.length=0;cart.clear();LAB=null;ONE=null;ORDERS.length=0;ORDERS.push(ORD_DEMO);ORD_DEMO.st='wait';MO.tab='rec';MO.more={};PAID=null;PF=null;PATIENT=0;PAY.method='card';PAY.usePts=true;PAY.consent=true;PAY.brkOpen=true;MV.card=false;MV.sel=null;MV.searching=false;MV.place=null;MV.q='';MV.inited=false;BK=null;BK_OVR='auto';$('#bk-mode').value='auto';$('#dlg').hidden=true;closeSheet();}
+  function fresh(){clearTimeout(PAY_T);$('#loader').hidden=true;chgReset();VIT='std';$('#vit').value='std';HIST.length=0;cart.clear();LAB=null;ONE=null;ORDERS.length=0;ORDERS.push(ORD_DEMO);ORD_DEMO.st='wait';MO.tab='rec';MO.more={};PAID=null;PF=null;PATIENT=0;PAY.method='card';PAY.usePts=true;PAY.consent=true;PAY.brkOpen=true;MV.card=false;MV.sel=null;MV.searching=false;MV.place=null;MV.q='';MV.inited=false;BK=null;BK_OVR='auto';$('#bk-mode').value='auto';$('#dlg').hidden=true;closeSheet();}
   function nav(views){const was=NOANIM;NOANIM=true;stack.length=0;cur=null;views.forEach((v,k)=>go(v,k>0,false));NOANIM=was;}
   const demo4=()=>['Пролактин','Билирубин общий','Глюкоза','Ферритин'].forEach(n=>{const i=DATA.items.find(x=>x.name===n||x.name.startsWith(n));if(i)addCart(i.id)});
   const PRL='hormones-03';
@@ -1317,8 +1318,8 @@ NOANIM=false;
     {t:'Согласие на результаты: «Даю согласие» или «Пропустить»',ev:'scr:ok',hl:'#f-page [data-act=resok]',pre:()=>{fresh();demo4();LAB=LABS[0];pay0();nav([{s:'res'}])}}]},
    {id:'clbook',t:'Классическая клиника: «Позвонить»',d:'Корзина в Рэмси: записаться можно только по телефону, после звонка — «Удалось записаться?» (855:51315)',steps:[
     {t:'Корзина с Рэмси: «Позвонить»',ev:'call',hl:'#f-page [data-act=call]',pre:()=>{fresh();bkOvr('call');remCart();nav([CART])}},
-    {t:'«Удалось записаться?» — «Да» («Нет» и «Не дозвонились» оставляют в корзине)',ev:'call-yes',hl:'#f-page [data-act=call-yes]',pre:()=>{fresh();bkOvr('call');remCart();nav([CART]);callClinic(LAB)}},
-    {t:'«Очистить корзину?» — «Да, очистить» или «Нет, оставить анализы»',ev:'call-ans',hl:'#f-page [data-act=call-clear]',pre:()=>{fresh();bkOvr('call');remCart();nav([CART]);callYes()}}]},
+    {t:'«Удалось записаться?» — «Да» («Нет» и «Не дозвонились» оставляют в корзине)',ev:'call-yes',hl:'#sheet [data-act=call-yes],#f-page [data-act=call-yes]',pre:()=>{fresh();bkOvr('call');remCart();nav([CART]);callClinic(LAB)}},
+    {t:'«Очистить корзину?» — «Да, очистить» или «Нет, оставить анализы»',ev:'call-ans',hl:'#sheet [data-act=call-clear],#dlg [data-act=call-clear],#f-page [data-act=call-clear]',pre:()=>{fresh();bkOvr('call');remCart();nav([CART]);callYes()}}]},
    {id:'clcb',t:'Классическая клиника: обратный звонок',d:'Заявка на запись — клиника перезванивает сама (855:54624)',steps:[
     {t:'Корзина с Рэмси: «Перейти к оформлению»',ev:'bk-callback',hl:'#f-page [data-act=checkout]',pre:()=>{fresh();bkOvr('callback');remCart();nav([CART])}},
     {t:'«Записаться» — заявка уходит в клинику',ev:'bk-sent',hl:'#bk-body [data-act=bk-send]',pre:()=>{fresh();bkOvr('callback');remCart();nav([CART]);bkStart(LAB,cartTotals().ids)}}]},
@@ -1327,7 +1328,7 @@ NOANIM=false;
     {t:'Выбрать день и время',ev:'bk-time',hl:'#slot-body .ct',pre:()=>{fresh();remCart(1);nav([CART]);bkStart(LAB,cartTotals().ids)}},
     {t:'«Записаться»',ev:'bk-booked',hl:'#bkf-body [data-act=bk-book]',pre:()=>{fresh();remCart(1);nav([CART]);bkStart(LAB,cartTotals().ids);BK.time=slotsFor(bkDate())[0];go({s:'bkf'})}}]},
    {id:'clone',t:'Деталька: запись на 1 анализ в клинику',d:'«Записаться на 1 анализ» у классической клиники ведёт в онлайн-запись (923:62736)',steps:[
-    {t:'«Записаться на 1 анализ» у Рэмси в «Где сдать»',ev:'bk-rtz',hl:'#one-rem',pre:()=>{fresh();nav([A,{s:'detail',id:PRL}]);setTimeout(()=>{const b=[...document.querySelectorAll('#b-where [data-act=one1]')].find(x=>{const c=x.closest('[style*="border-radius:32px"]');return c&&/Рэмси/.test(c.textContent)});if(b){b.scrollIntoView({block:'center'});b.id='one-rem'}},200)}}]},
+    {t:'«Записаться на 1 анализ» у Рэмси в «Где сдать»',ev:'bk-rtz',hl:'#one-rem',pre:()=>{fresh();nav([A,{s:'detail',id:PRL}]);setTimeout(()=>{const b=[...document.querySelectorAll('#b-where [data-act=one1]')].find(x=>{const c=x.closest('.wcard');return c&&/Рэмси/.test(c.textContent)});if(b){b.scrollIntoView({block:'center'});b.id='one-rem'}},200)}}]},
    {id:'clinic',t:'Деталька клиники и лаборатории',d:'Из «Где сдать» в карточку клиники: цены, корзина, отзывы, запись на 1 анализ',steps:[
     {t:'Тап по названию клиники в «Где сдать»',ev:'clinic-ctx',hl:'#b-where [data-wcl]:not([data-wcl=free])',pre:()=>{fresh();nav([A,{s:'detail',id:PRL}]);scrollTo('#b-where [data-wcl]','#s-detail')}},
     {t:'«Добавить в корзину» в нижней панели',ev:'cl-add',hl:'#f-clinic [data-cla=add]',pre:()=>{fresh();nav([A,{s:'detail',id:PRL},clView('w'+REM(),PRL)])}},
@@ -1343,7 +1344,7 @@ NOANIM=false;
     {t:'«Записаться еще раз»: набор заказа в корзине',ev:'mo-repeat',hl:'#mo-dbody [data-morepeat]',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);scrollTo('#mo-dbody [data-morepeat]','#s-order')}}]},
    {id:'cxl',t:'Мои записи: отмена заказа',d:'Шторка «Отменить заказ?» с баллами, «Заказ отменен», статус «Отменяем заказ» (5406:84577)',steps:[
     {t:'В деталях заказа «Отменить запись»',ev:'mo-cancel-sheet',hl:'#mo-dbody [data-act=mo-cancel]',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);scrollTo('#mo-dbody [data-act=mo-cancel]','#s-order')}},
-    {t:'«Отменить заказ» и «Хорошо»: статус «Отменяем заказ»',ev:'mo-cancel',hl:'#sheet [data-act=mo-cxl-yes],#sheet [data-act=mo-cxl-ok]',hint:'Вариант баллов — список «Баллы в заказе» над телефоном',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);moCancelSheet(ORDERS[0])}}]},
+    {t:'«Отменить заказ» и «Хорошо»: статус «Отменяем заказ»',ev:'mo-cancel',hl:'#sheet button[data-act=mo-cxl-yes],#sheet button[data-act=mo-cxl-ok]',hint:'Вариант баллов — список «Баллы в заказе» над телефоном',pre:()=>{fresh();nav([{s:'orders'},{s:'order',i:0}]);moCancelSheet(ORDERS[0])}}]},
    {id:'vit',t:'Главная витрины: состояния',d:'Список «Витрина» над телефоном: только популярные, выборки по городу, в городе нет анализов',steps:[
     {t:'Над телефоном в списке «Витрина» выбрать «В городе нет анализов»',ev:'vit:nocity',hint:'Список «Витрина» над телефоном',pre:()=>{fresh();nav([A])}},
     {t:'«Выбрать другой город»',ev:'scr:an',hl:'#an-body [data-act=nc-city]',pre:()=>{fresh();VIT='nocity';$('#vit').value='nocity';nav([A])}}]},
