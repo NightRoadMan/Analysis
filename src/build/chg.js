@@ -1,11 +1,11 @@
 /* =================== «ЧТО ИЗМЕНИЛОСЬ» И РЕЗУЛЬТАТ ОПЛАТЫ ===================
    Корзина (ТЗ 2.7.1): Figma 3549:56361 — верхний оранжевый снек при открытии и строка «Недоступен для записи в этом городе»,
    4225:47768 — шторка по «Перейти к оформлению» («Понятно»).
-   Оплата (ТЗ 2.7.3): 3652:46358 — шторка «Изменилась стоимость заказа» по «Оплатить», остаёмся на оплате с новыми ценами.
+   Оплата (ТЗ 2.7.3): 3652:46358 — шторка «Детали вашей записи изменились» по «Оплатить», «Обновить» перерисовывает оплату с актуальными данными.
    Результат оплаты: 3579:45604 «Платёж в обработке», 439:112254 «Платёж не прошёл». Сценарий выбирается над телефоном. */
 const CHG={cart:'none',pay:'ok',ack:false,price:null,priceAck:false};
 const CART_CHG=[['none','Без изменений'],['city','Анализ стал недоступен в городе']];
-const PAY_RES=[['ok','Оплата проходит'],['price','Цена изменилась при оплате'],['wait','Платёж в обработке'],['fail','Платёж не прошёл']];
+const PAY_RES=[['ok','Оплата проходит'],['price','Данные записи изменились'],['wait','Платёж в обработке'],['fail','Платёж не прошёл']];
 function chgNA(){ // анализ, ставший недоступным в городе: билирубин из демо-набора или последний в корзине
   if(CHG.cart!=='city'||cart.size<2||isClinic(LAB)) return null;
   const ids=[...cart.keys()]; return ids.find(id=>/^Билирубин/.test(items[id].name))||ids[ids.length-1];
@@ -21,14 +21,12 @@ function chgCartSheet(){ // нажали «Перейти к оформлени�
     <div class="chgt"><b>Итого к оплате ${fmt(t.total)}</b></div>
     <button class="big wide" data-act="chg-ok">Понятно</button>${hi()}</div>`);
 }
-function chgPaySheet(){ // 3652:46358
-  const t=cartTotals(), id=t.ids[0], old=labPrice(curLab(),id), d=400, total=t.total+d, pts=PAY.usePts?ptsOff(total):0;
-  CHG.price={id,d};
+function chgPaySheet(){ // 3652:46358 «Детали вашей записи изменились» (решение 01.12: общая шторка вместо «Изменилась стоимость заказа»)
+  const t=cartTotals(); CHG.price={id:t.ids[0],d:400}; // бэк отдал новые данные: после «Обновить» экран перерисовывается с ними
   openSheet(`<div class="sbody"></div><div class="sfoot chgs"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
-    <div class="sh" style="font-size:22px;line-height:28px">Изменилась стоимость заказа</div>
-    <div class="chgl"><div class="chgi"><b>${esc(shortName(items[id].name))}</b><span class="pc"><s>${fmt(old)}</s>${CHG_ARR}<b>${fmt(old+d)}</b></span></div></div>
-    <div class="chgt"><b>Итого к оплате ${fmt(total-pts)}</b>${pts?`<span>с учетом −${pts} ${SV.coinY} баллов</span>`:''}</div>
-    <button class="big wide two" data-act="chg-pay-ok"><span class="t">Продолжить оформление</span>${CHEVW}</button><button class="lnk" data-act="chg-pay-no">Отменить</button>${hi()}</div>`);
+    <div class="sh" style="font-size:22px;line-height:28px">Детали вашей записи изменились</div>
+    <p class="chgp">Обновите экран, чтобы увидеть актуальную информацию</p>
+    <button class="big wide" data-act="chg-pay-ok">Обновить</button>${hi()}</div>`);
 }
 const CHG_ARR='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 function chgAct(a){
@@ -67,3 +65,7 @@ function chgSel(){
 }
 $('#plsel').addEventListener('change',e=>{PL=e.target.value==='on';if(cur&&cur.s==='cart'){renderCart();updateFooters('s-cart')}if(cur&&cur.s==='map'){renderMSheet();renderMarkers()}});
 function chgReset(){PL=true;$('#plsel').value='on';CHG.cart='none';CHG.pay='ok';CHG.ack=false;CHG.price=null;CHG.priceAck=false;$('#cchg').value='none';$('#paychg').value='ok';}
+
+/* переключатель «Витрина» (состояния главной, ТЗ 2.1.2) */
+$('#vit').innerHTML=VIT_OPTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('#vit').addEventListener('change',e=>{VIT=e.target.value;if(cur&&cur.s==='an'){$('#s-an').scrollTop=0;renderAnBody();updateFooters('s-an')}SC.ev('vit:'+VIT)});

@@ -219,7 +219,7 @@ def b64(path, mime='image/png'):
     return f'data:{mime};base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 
 A = f'{S}/assets'
-ASSET = {k: b64(f'{A}/{k}.png') for k in ['woman', 'man', 'child', 'basket', 'pin', 'gift', 'prep', 'passport', 'res1', 'res2', 'res3', 'callback', 'wave']}
+ASSET = {k: b64(f'{A}/{k}.png') for k in ['woman', 'man', 'child', 'basket', 'pin', 'gift', 'prep', 'passport', 'res1', 'res2', 'res3', 'callback', 'wave', 'empty-search'] if os.path.exists(f'{A}/{k}.png')}
 CLIMG = {k: b64(f'{A}/clinic/{k}.jpg', 'image/jpeg') for k in ['h-ramsay', 'm-ramsay', 'h-invitro', 'm-invitro', 'h-poly', 'm-poly', 'a1', 'a2', 'a3', 'thumb', 'doc']}
 FREELOGO = 'data:image/svg+xml,' + urllib.parse.quote("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' fill='#E6F4F6'/><path d='M16 34V16h16v18M21 34v-5h6v5M24 19v6M21 22h6' fill='none' stroke='#31858C' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/></svg>", safe="/:=' ")
 WHERE = WHERE.replace('@@FREELOGO@@', FREELOGO)
