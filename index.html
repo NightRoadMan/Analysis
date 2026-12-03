@@ -1335,6 +1335,20 @@ button.mo-ln{text-decoration:none}
 /* тёмная тема: снеки и диск под корзинкой */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snack{background:#1E2B1F;color:#7BCB7E}:root:not([data-theme="light"]) .snack.warn{background:#3A2A12;color:#F3AA00}:root:not([data-theme="light"]) .nc-disc{background:rgba(255,255,255,.06)}}
 :root[data-theme="dark"] .nc-disc{background:rgba(255,255,255,.06)}
+/* свайп-удаление в корзине: красная кнопка с мусоркой справа (цвет Content/Negative приложения) */
+.csw{position:relative;overflow:hidden;border-bottom:1px solid var(--line);touch-action:pan-y;transition:height .22s ease,border-color .22s}
+.csw .citem{border-bottom:0;background:var(--base);position:relative;z-index:1;will-change:transform}
+.csw:first-child .citem{padding-top:0}
+.csw .cdel{position:absolute;right:0;top:12px;bottom:12px;width:64px;border:0;border-radius:16px;background:var(--neg);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:width .2s ease}
+.csw:first-child .cdel{top:0}
+.csw .cdel.full{width:calc(100% - 0px)}
+.csw .cdel:active{filter:brightness(.92)}
+.csw.dragging{user-select:none}
+.csw .rc .sbtn{transition:opacity .15s}.csw.open .rc .sbtn{opacity:0}
+.csw.gone{border-color:transparent}
+:root{--neg:#E66161}
+:root[data-theme="dark"]{--neg:#D85656}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#D85656}}
 
 </style>
 </head>
@@ -1657,6 +1671,7 @@ const SV={
   chevUp:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 12.5 5-5 5 5" stroke="#F3AA00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   grabDown:'<svg width="48" height="20" viewBox="0 0 48 20"><path d="M15 8l9 4 9-4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   tick:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  trashL:'<svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg>',
   trash:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg>',
   info:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5 14.5 13H1.5Z" fill="currentColor"/><path d="M8 6v3.2" stroke="var(--info-bg)" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.1" r=".9" fill="var(--info-bg)"/></svg>',
   alert:'<svg width="16" height="16" viewBox="0 0 16 16" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4.5v4" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="#FFF"/></svg>',
@@ -2214,9 +2229,9 @@ function renderCart(){
     :`<button class="csec pickrow" data-act="tomap" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.pin})"></span><span class="tx"><b>Выбрать клинику</b><span>Доступно в ${fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig)} ${plural(fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig),'клинике','клиниках','клиниках')}</span></span><span>${SV.chevR}</span></button>`;
   const OT=!LAB?'<i>от</i>':''; // «от» — пока место не выбрано (3000:41940 у клиники без «от»)
   const row=id=>{const i=items[id],v=cart.get(id),cityNa=id===na,miss=(LAB&&!labHas(LAB,id))||cityNa;
-    return `<div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
+    return `<div class="csw" data-sw="${id}"><button class="cdel" data-rm="${id}" aria-label="Удалить из корзины" tabindex="-1">${SV.trashL}</button><div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
       <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">${cityNa?'Недоступен для записи в этом городе':'Нет в этой лаборатории'}</div>`:`<span class="pr">${OT}<b>${fmt(LAB?labPrice(LAB,id):fromPrice(i))}</b></span><div class="m">Готовность за ${esc(i.days||'1 день')}</div>`}</div>
-      <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div>`};
+      <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div></div>`};
 
   // один островок: «Выбрать всё», анализы, забор, итого и баллы (Figma 439:109975)
   b.innerHTML=`${place}
@@ -3386,6 +3401,40 @@ function openInapp(){
   SC.ev('inapp');
 }
 
+/* ---------- свайп влево по анализу в корзине: красная кнопка с мусоркой справа ---------- */
+const SW={open:null,drag:null,eat:false};
+const SW_W=76; // ширина кнопки 64 + зазор 12
+function swSet(w,x,anim){const c=w.querySelector('.citem');c.style.transition=anim?'transform .25s cubic-bezier(.2,.8,.2,1)':'none';c.style.transform=x?`translateX(${x}px)`:'';
+  const b=w.querySelector('.cdel');b.style.opacity=Math.min(1,-x/SW_W);b.tabIndex=x<=-SW_W?0:-1;
+  b.classList.toggle('full',x<-w.offsetWidth*.55);w.classList.toggle('open',x<0);}
+function swClose(anim=true){if(SW.open&&SW.open.isConnected)swSet(SW.open,0,anim);SW.open=null}
+function swGone(w,done){ // ряд уезжает влево и схлопывается, затем удаляем
+  const c=w.querySelector('.citem');w.style.height=w.offsetHeight+'px';c.style.transition='transform .2s ease-in';c.style.transform='translateX(-110%)';
+  w.querySelector('.cdel').classList.add('full');
+  requestAnimationFrame(()=>{w.classList.add('gone');setTimeout(()=>{w.style.height='0px'},120)});
+  setTimeout(()=>{SW.open=null;done()},340);}
+document.addEventListener('pointerdown',e=>{
+  const w=e.target.closest('#cart-body .csw');
+  if(SW.open&&SW.open!==w&&!e.target.closest('.cdel')){swClose();SW.eat=true;setTimeout(()=>SW.eat=false,400)} // тап мимо — закрыть
+  if(!w||e.target.closest('.cdel')||(e.pointerType==='mouse'&&e.button))return;
+  SW.drag={w,x0:e.clientX,y0:e.clientY,base:SW.open===w?-SW_W:0,dx:0,on:false,id:e.pointerId};
+},true);
+document.addEventListener('pointermove',e=>{const D=SW.drag;if(!D||e.pointerId!==D.id)return;
+  const dx=e.clientX-D.x0,dy=e.clientY-D.y0;
+  if(!D.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW.drag=null;return} if(Math.abs(dx)<8)return; D.on=true; try{D.w.setPointerCapture(e.pointerId)}catch(_){} D.w.classList.add('dragging')}
+  e.preventDefault();
+  let x=D.base+dx; if(x>0)x=x/4; // вправо — с сопротивлением
+  D.dx=dx; swSet(D.w,x,false);
+},{passive:false});
+function swEnd(e){const D=SW.drag;if(!D||e.pointerId!==D.id)return;SW.drag=null;if(!D.on)return;
+  D.w.classList.remove('dragging'); SW.eat=true; setTimeout(()=>SW.eat=false,50);
+  const x=D.base+D.dx, full=x<-D.w.offsetWidth*.55;
+  if(full){const b=D.w.querySelector('.cdel');b.click();return} // длинный свайп — сразу удалить
+  if(x<-SW_W/2){if(SW.open&&SW.open!==D.w)swClose();swSet(D.w,-SW_W,true);SW.open=D.w}
+  else{swSet(D.w,0,true);if(SW.open===D.w)SW.open=null}}
+document.addEventListener('pointerup',swEnd,true);document.addEventListener('pointercancel',swEnd,true);
+document.addEventListener('click',e=>{if(SW.eat&&!e.target.closest('.cdel')){e.stopPropagation();e.preventDefault()}},true); // после свайпа не открывать анализ и не ставить галочку
+
 
 /* таббар: «Главная» и «Мои записи» работают, остальные вкладки — заглушки */
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
@@ -3419,7 +3468,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){const had=!!LAB;setLab();refresh();if(had)toast(`Сдадите в ${W.n}`);SC.ev('here');return}
     setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id);
     return}
-  if(d.rm){delCart(d.rm);renderCart();updateFooters('s-cart');toast('Убрали из корзины');return}
+  if(d.rm){const rm=()=>{delCart(d.rm);if(!cart.size)LAB=null;renderCart();updateFooters('s-cart');toast('Убрали из корзины')};const w=t.closest('.csw');w?swGone(w,rm):rm();return}
   if(d.ck){const v=cart.get(d.ck);v.on=!v.on;renderCart();updateFooters('s-cart');return}
   if(d.pat!==undefined){PATIENT=+d.pat;closeSheet();renderCart();return}
   if(d.pm){PAY.method=d.pm;renderCO();SC.ev('pm:'+d.pm);return}

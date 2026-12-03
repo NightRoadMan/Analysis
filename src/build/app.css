@@ -1324,3 +1324,17 @@ button.mo-ln{text-decoration:none}
 /* тёмная тема: снеки и диск под корзинкой */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snack{background:#1E2B1F;color:#7BCB7E}:root:not([data-theme="light"]) .snack.warn{background:#3A2A12;color:#F3AA00}:root:not([data-theme="light"]) .nc-disc{background:rgba(255,255,255,.06)}}
 :root[data-theme="dark"] .nc-disc{background:rgba(255,255,255,.06)}
+/* свайп-удаление в корзине: красная кнопка с мусоркой справа (цвет Content/Negative приложения) */
+.csw{position:relative;overflow:hidden;border-bottom:1px solid var(--line);touch-action:pan-y;transition:height .22s ease,border-color .22s}
+.csw .citem{border-bottom:0;background:var(--base);position:relative;z-index:1;will-change:transform}
+.csw:first-child .citem{padding-top:0}
+.csw .cdel{position:absolute;right:0;top:12px;bottom:12px;width:64px;border:0;border-radius:16px;background:var(--neg);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:width .2s ease}
+.csw:first-child .cdel{top:0}
+.csw .cdel.full{width:calc(100% - 0px)}
+.csw .cdel:active{filter:brightness(.92)}
+.csw.dragging{user-select:none}
+.csw .rc .sbtn{transition:opacity .15s}.csw.open .rc .sbtn{opacity:0}
+.csw.gone{border-color:transparent}
+:root{--neg:#E66161}
+:root[data-theme="dark"]{--neg:#D85656}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#D85656}}

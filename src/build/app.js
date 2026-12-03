@@ -27,6 +27,7 @@ const SV={
   chevUp:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="m5 12.5 5-5 5 5" stroke="#F3AA00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   grabDown:'<svg width="48" height="20" viewBox="0 0 48 20"><path d="M15 8l9 4 9-4" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   tick:'<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 7.2 2.6 2.6L11 4.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  trashL:'<svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg>',
   trash:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"/></svg>',
   info:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5 14.5 13H1.5Z" fill="currentColor"/><path d="M8 6v3.2" stroke="var(--info-bg)" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.1" r=".9" fill="var(--info-bg)"/></svg>',
   alert:'<svg width="16" height="16" viewBox="0 0 16 16" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4.5v4" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="#FFF"/></svg>',
@@ -584,9 +585,9 @@ function renderCart(){
     :`<button class="csec pickrow" data-act="tomap" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.pin})"></span><span class="tx"><b>Выбрать клинику</b><span>Доступно в ${fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig)} ${plural(fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig),'клинике','клиниках','клиниках')}</span></span><span>${SV.chevR}</span></button>`;
   const OT=!LAB?'<i>от</i>':''; // «от» — пока место не выбрано (3000:41940 у клиники без «от»)
   const row=id=>{const i=items[id],v=cart.get(id),cityNa=id===na,miss=(LAB&&!labHas(LAB,id))||cityNa;
-    return `<div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
+    return `<div class="csw" data-sw="${id}"><button class="cdel" data-rm="${id}" aria-label="Удалить из корзины" tabindex="-1">${SV.trashL}</button><div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
       <div class="b"><div class="n tap" data-open="${id}">${esc(i.name)}</div>${miss?`<div class="miss">${cityNa?'Недоступен для записи в этом городе':'Нет в этой лаборатории'}</div>`:`<span class="pr">${OT}<b>${fmt(LAB?labPrice(LAB,id):fromPrice(i))}</b></span><div class="m">Готовность за ${esc(i.days||'1 день')}</div>`}</div>
-      <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div>`};
+      <div class="rc"><button class="sbtn sq" data-rm="${id}" aria-label="Удалить">${SV.trash}</button></div></div></div>`};
 
   // один островок: «Выбрать всё», анализы, забор, итого и баллы (Figma 439:109975)
   b.innerHTML=`${place}
@@ -998,7 +999,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){const had=!!LAB;setLab();refresh();if(had)toast(`Сдадите в ${W.n}`);SC.ev('here');return}
     setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id);
     return}
-  if(d.rm){delCart(d.rm);renderCart();updateFooters('s-cart');toast('Убрали из корзины');return}
+  if(d.rm){const rm=()=>{delCart(d.rm);if(!cart.size)LAB=null;renderCart();updateFooters('s-cart');toast('Убрали из корзины')};const w=t.closest('.csw');w?swGone(w,rm):rm();return}
   if(d.ck){const v=cart.get(d.ck);v.on=!v.on;renderCart();updateFooters('s-cart');return}
   if(d.pat!==undefined){PATIENT=+d.pat;closeSheet();renderCart();return}
   if(d.pm){PAY.method=d.pm;renderCO();SC.ev('pm:'+d.pm);return}
