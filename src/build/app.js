@@ -583,6 +583,7 @@ function renderCart(){
   const t=cartTotals(), P=PATIENTS[PATIENT];
   const place=LAB?`<div class="csec"><div class="tapl" data-clplace="${LAB.id}">${labHead(LAB,'<button class="sbtn" data-act="tomap">Изменить</button>')}</div>${isClinic(LAB)?'':`<div class="infobar"><span style="color:var(--ink)">${SV.info}</span>Срок сдачи 14 дней после оплаты</div>`}</div>`
     :`<button class="csec pickrow" data-act="tomap" style="flex-direction:row"><span class="illu" style="background-image:url(${ASSET.pin})"></span><span class="tx"><b>Выбрать клинику</b><span>Доступно в ${fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig)} ${plural(fullCount(elig.filter(id=>cart.get(id).on).length?elig.filter(id=>cart.get(id).on):elig),'клинике','клиниках','клиниках')}</span></span><span>${SV.chevR}</span></button>`;
+  const isMiss=id=>(LAB&&!labHas(LAB,id))||id===na; // недоступные в городе или лабе — под активными, перед «Взятием крови»
   const OT=!LAB?'<i>от</i>':''; // «от» — пока место не выбрано (3000:41940 у клиники без «от»)
   const row=id=>{const i=items[id],v=cart.get(id),cityNa=id===na,miss=(LAB&&!labHas(LAB,id))||cityNa;
     return `<div class="csw" data-sw="${id}"><button class="cdel" data-rm="${id}" aria-label="Удалить из корзины" tabindex="-1">${SV.trashL}</button><div class="citem${miss?' off':''}"><button class="cb${v.on&&!miss?' on':''}" data-ck="${id}" ${miss?'disabled':''} aria-label="Отметить"><i>${SV.tick}</i></button>
@@ -593,7 +594,7 @@ function renderCart(){
   b.innerHTML=`${place}
   <div class="csec cbox">
     <div class="ckrow"><button class="lrow" data-act="ckall" style="width:auto"><span class="cb${ckCls}" role="checkbox" aria-checked="${ckCls===' on'?'true':ckCls?'mixed':'false'}"><i>${SV.tick}</i></span><span style="font-size:14px;font-weight:600">Выбрать всё</span></button><button class="sbtn" data-act="clear-cart" ${onN?'':'disabled'}>Очистить</button></div>
-    <div class="clist">${ids.map(row).join('')}
+    <div class="clist">${[...ids.filter(id=>!isMiss(id)),...ids.filter(isMiss)].map(row).join('')}
     ${t.blood?`<div class="draw"><div class="n">Взятие крови из вены</div><span class="pr">${OT}<b>${fmt(bloodOf(LAB))}</b></span></div>`:''}</div>
     ${(()=>{const off=ptsFor(LAB,t.ids.length)?plOff(t.total):0; // «Корзина при ПЛ» 4701:64944
       return off?`<div class="tot pl"><span>Итого</span><div class="tr"><span class="pr"><b>${fmt(t.total-off)}</b><s>${fmt(t.total)}</s></span><span class="pln"><span>с учетом −${off}</span>${FIG.coin}<span>баллов</span>${FIG.info}</span></div></div>`
