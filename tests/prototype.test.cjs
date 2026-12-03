@@ -109,3 +109,26 @@ test('free detail shows both Figma price states without online booking or points
     assert.equal(vm.runInContext("clPlace('poly').L",c),null);
   }
 });
+
+test('group flags show live count and minimum price, preserve zoom target and single flags',()=>{
+  const c=vm.createContext({});
+  const code=app.slice(app.indexOf('function renderMarkers(){'),app.indexOf('const lcardHTML='));
+  vm.runInContext(`const MV={s:.5,x:0,y:0,sel:null,place:null},layer={innerHTML:''};
+    const LABS=[{id:'a',n:'А',x:100,y:100,p:900,full:true},{id:'b',n:'Б',x:120,y:120,p:500,full:true},{id:'c',n:'В',x:140,y:140,p:700,full:false},{id:'d',n:'Г',x:800,y:800,p:600,full:false}];
+    let visible=LABS;const mapIds=()=>['analysis'],filtered=()=>visible,labFor=L=>({p:L.p,k:1,N:L.full?1:2,full:L.full});
+    const ptsFor=()=>false,plOff=()=>0,fmt=p=>p+' ₽',esc=String,plural=(n,a,b,c)=>n===3?b:c,nb=' ';
+    const toScr=L=>[L.x*MV.s,L.y*MV.s],vpW=()=>1000,vpH=()=>1000;
+    ${code}renderMarkers();`,c);
+  let html=vm.runInContext('layer.innerHTML',c);
+  assert.match(html,/class="mk group d"[^>]*data-cl="120,120"/);
+  assert.match(html,/<b>3 от 500 ₽<\/b><\/div><svg class="group-tail"[^>]*>.*stroke="#fff"/);
+  assert.match(html,/data-mk="d"/);
+  assert.doesNotMatch(html,/<u>|class="mk cl/);
+  vm.runInContext('visible=LABS.slice(1);renderMarkers()',c);
+  html=vm.runInContext('layer.innerHTML',c);
+  assert.match(html,/<b>2 от 500 ₽<\/b>/);
+  vm.runInContext('MV.s=.8;renderMarkers()',c);
+  html=vm.runInContext('layer.innerHTML',c);
+  assert.doesNotMatch(html,/mk group|data-cl=/);
+  assert.match(html,/data-mk="b"/);
+});
