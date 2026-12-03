@@ -121,7 +121,7 @@ test('group flags show live count and minimum price, preserve zoom target and si
     ${code}renderMarkers();`,c);
   let html=vm.runInContext('layer.innerHTML',c);
   assert.match(html,/class="mk group d"[^>]*data-cl="120,120"/);
-  assert.match(html,/<b>3 от 500 ₽<\/b><\/div><i><\/i>/);
+  assert.match(html,/<b>3 от 500 ₽<\/b><\/div><svg class="group-tail"[^>]*>.*stroke="#fff"/);
   assert.match(html,/data-mk="d"/);
   assert.doesNotMatch(html,/<u>|class="mk cl/);
   vm.runInContext('visible=LABS.slice(1);renderMarkers()',c);

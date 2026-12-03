@@ -808,7 +808,7 @@ function renderMarkers(){
       const min=Math.min(...g.map(L=>pinP(L,labFor(L,ids)))); const anyFull=g.some(L=>labFor(L,ids).full);
       const sx=MV.x+cx*MV.s, sy=MV.y+cy*MV.s;
       if(g.length===1){html+=mk(g[0],ids);return}
-      html+=`<div class="mk group ${anyFull?'d':'p'}" data-cl="${cx},${cy}" style="left:${sx}px;top:${sy}px" role="button" tabindex="0" aria-label="${g.length} ${plural(g.length,'клиника','клиники','клиник')}, от ${fmt(min)}"><div class="b"><b>${g.length} от ${fmt(min)}</b></div><i></i></div>`;
+      html+=`<div class="mk group ${anyFull?'d':'p'}" data-cl="${cx},${cy}" style="left:${sx}px;top:${sy}px" role="button" tabindex="0" aria-label="${g.length} ${plural(g.length,'клиника','клиники','клиник')}, от ${fmt(min)}"><div class="b"><b>${g.length} от ${fmt(min)}</b></div><svg class="group-tail" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><path fill="var(--mk)" d="M1 0H17V3L10.4 6.3Q9 7.7 7.6 6.3L1 3Z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" d="M1 3L7.6 6.3Q9 7.7 10.4 6.3L17 3"/></svg></div>`;
     });
   } else labs.forEach(L=>{html+=mk(L,ids)});
   if(MV.place){const sx=MV.x+MV.place.x*MV.s, sy=MV.y+MV.place.y*MV.s; html+=`<div class="ppin${MV.place.me?' me':''}" style="left:${sx}px;top:${sy}px"></div>`}
