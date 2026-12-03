@@ -999,7 +999,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){const had=!!LAB;setLab();refresh();if(had)toast(`Сдадите в ${W.n}`);SC.ev('here');return}
     setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id);
     return}
-  if(d.rm){const rm=()=>{delCart(d.rm);if(!cart.size)LAB=null;renderCart();updateFooters('s-cart');toast('Убрали из корзины')};const w=t.closest('.csw');w?swGone(w,rm):rm();return}
+  if(d.rm){swAsk(d.rm);return} // кнопка в строке или красная кнопка свайпа — переспрашиваем шторкой (6044:56268)
   if(d.ck){const v=cart.get(d.ck);v.on=!v.on;renderCart();updateFooters('s-cart');return}
   if(d.pat!==undefined){PATIENT=+d.pat;closeSheet();renderCart();return}
   if(d.pm){PAY.method=d.pm;renderCO();SC.ev('pm:'+d.pm);return}
