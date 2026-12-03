@@ -50,3 +50,8 @@ function swEnd(e){const D=SW.drag;if(!D||e.pointerId!==D.id)return;SW.drag=null;
   if(x<-SW_W/2){if(SW.open&&SW.open!==D.w)swClose();swSet(D.w,-SW_W,true);SW.open=D.w}
   else{swSet(D.w,0,true);if(SW.open===D.w)SW.open=null}}
 document.addEventListener('pointerup',swEnd,true);document.addEventListener('pointercancel',swEnd,true);
+function swClearAsk(){ // «Очистить корзину?» (Figma 6383:49669)
+  openSheet(`<div class="sbody"></div><div class="sfoot chgs"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="sh" style="font-size:22px;line-height:28px">Очистить корзину?</div>
+    <p class="chgp">Все анализы пропадут из корзины. Добавить их снова можно из каталога</p>
+    <button class="big wide neg" data-act="clear-ok">Очистить корзину</button><button class="lnk" data-act="close">Отмена</button>${hi()}</div>`);}

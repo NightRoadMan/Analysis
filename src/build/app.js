@@ -1041,7 +1041,8 @@ $('#ph').addEventListener('click',e=>{
     case 'prep': openPrep(); break;
     case 'prep-paid': openPrep(PAID?PAID.ids:[]); break;
     case 'ckall': {const na=chgNA(),ids=[...cart.keys()].filter(id=>(!LAB||labHas(LAB,id))&&id!==na);const all=ids.every(id=>cart.get(id).on);ids.forEach(id=>cart.get(id).on=!all);renderCart();updateFooters('s-cart');break;}
-    case 'clear-cart': dialog('Очистить корзину?','Уберём все анализы и выбранную лабораторию.',[['Очистить',()=>{cart.clear();LAB=null;renderCart();updateFooters('s-cart');toast('Корзина очищена')}],['Отмена',()=>{}]]); break;
+    case 'clear-cart': swClearAsk(); break; // шторка 6383:49669
+    case 'clear-ok': closeSheet(); cart.clear(); LAB=null; renderCart(); updateFooters('s-cart'); snack('Корзина очищена'); break;
     case 'checkout': if(!cartTotals().ids.length){toast('Отметьте анализы');break} if(chgNA()&&!CHG.ack){chgCartSheet();SC.ev('chg-sheet');break} if(isClinic(LAB)){bkStart(LAB,cartTotals().ids);break} PF=null; go({s:'pat'}); break;
     case 'call': callClinic(LAB); break;
     case 'call-yes': callYes(); SC.ev('call-yes'); break; // 923:57415
