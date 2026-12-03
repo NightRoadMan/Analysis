@@ -20,7 +20,9 @@ function slotsFor(d){ // доступность и время — детерми
   if(d<TODAY) return [];
   const s=(d.getDate()*7+d.getMonth()*3)%5; if(d.getDay()===0&&s<3) return [];
   if(s===4&&dKey(d)!==dKey(TODAY)) return [];
-  return [['11:00','13:00','13:30','14:00','15:30','16:00','16:30'],['9:30','10:00','12:30','15:00','17:30'],['8:30','11:30','14:30','16:00','18:00','18:30']][s%3];
+  const times=[['11:00','13:00','13:30','14:00','15:30','16:00','16:30'],['9:30','10:00','12:30','15:00','17:30'],['8:30','11:30','14:30','16:00','18:00','18:30']][s%3];
+  const now=new Date();
+  return dKey(d)===dKey(now)?times.filter(t=>{const [h,m]=t.split(':').map(Number);return h*60+m>now.getHours()*60+now.getMinutes()}):times;
 }
 
 function bkStart(L,ids,one){
@@ -49,7 +51,7 @@ const prepRow=()=>`<button class="bk-prep pickrow" data-act="bk-prep"><span clas
 
 /* 855:56203 — обратный звонок */
 function renderBK(){
-  $('#bk-body').innerHTML=`<div class="csec bk-top">${bkHead(false)}</div>
+  $('#bk-body').innerHTML=`<div class="csec bk-top">${bkHead(true)}</div>
   <div class="csec bk-form">
     <div class="bk-note g">${IC_PH16}<span>Предварительная запись — клиника перезвонит</span></div>
     ${bkPatHTML()}
@@ -66,7 +68,7 @@ function renderSlot(){
   const sel=days.find(d=>dKey(d)===BK.day), last=days[13];
   const rng=`${w0.getDate()} ${BKMON[w0.getMonth()]} – ${last.getDate()} ${BKMON[last.getMonth()]}`;
   const isT=sel&&dKey(sel)===dKey(TODAY);
-  $('#slot-body').innerHTML=`<div class="csec bk-top">${bkHead(false)}${prepRow()}</div>
+  $('#slot-body').innerHTML=`<div class="csec bk-top">${bkHead(true)}${prepRow()}</div>
   <div class="csec bk-cal">
     <div class="sh" style="font-size:22px;line-height:28px">Выберите дату</div>
     <div class="cal-nav"><button data-act="bk-wk" data-d="-1" ${BK.wk>0?'':'disabled'} aria-label="Раньше">${IC_ARR(0)}</button><b>${rng}</b><button data-act="bk-wk" data-d="1" aria-label="Позже">${IC_ARR(1)}</button></div>
