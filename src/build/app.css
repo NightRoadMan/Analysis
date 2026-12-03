@@ -1338,3 +1338,23 @@ button.mo-ln{text-decoration:none}
 :root{--neg:#FF7777}
 :root[data-theme="dark"]{--neg:#E66161}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#E66161}}
+
+/* Бесплатная клиника — Figma 6635:60383, только деталька анализа. */
+.free-list{display:flex;flex-direction:column;gap:16px;width:100%;margin-top:16px;color:var(--ink)}
+.free-list h2{font-size:20px;line-height:26px;margin:0;font-weight:600}
+.free-card{display:flex;flex-direction:column;gap:16px;padding:24px;width:100%;border:1px solid var(--border);border-radius:16px;background:var(--raised);overflow:hidden}
+.free-head{display:flex;gap:16px;align-items:flex-start}
+.free-photo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:cover}
+.free-info{min-width:0;display:flex;flex:1;flex-direction:column;gap:2px;font-size:12px;line-height:18px;font-weight:500}
+.free-info h3{margin:0 0 2px;font-size:16px;line-height:20px;font-weight:600;overflow-wrap:anywhere}
+.free-rating,.free-metro{display:flex;gap:4px;align-items:center}
+.free-metro i{width:16px;height:16px;flex-shrink:0;border-radius:50%}
+.free-icon{width:20px;height:20px;flex-shrink:0;object-fit:contain}
+.free-rating .free-icon{width:16px;height:16px}
+.free-icon.free-dot,.free-rating .free-icon.free-dot{width:12px;height:12px}
+.free-chevron{object-fit:contain}
+.free-contact{font:600 14px/20px var(--font);color:var(--ink);display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;text-align:left;cursor:pointer;max-width:100%}
+.free-contact span{white-space:nowrap}
+.free-contact .free-chevron{margin-left:-8px}
+.free-contact:focus-visible{outline:2px solid var(--brand-ink);outline-offset:4px;border-radius:4px}
+@media(max-width:360px){.free-card{padding:20px}.free-contact{gap:4px;font-size:12px}.free-head{gap:12px}}

@@ -16,7 +16,8 @@ const anW=n=>`${n}${nb}${plural(n,'анализ','анализа','анализ�
 const maxPrice=i=>r10(i.price*2.4);
 const FROMP={}; // «от» = самая низкая цена анализа среди лабораторий и клиник прототипа, чтобы деталька, карта и «Где сдать» сходились
 function fromPrice(i){if(FROMP[i.id]==null){let m=Infinity;try{LABS.forEach(L=>{if(labHas(L,i.id))m=Math.min(m,labPrice(L,i.id))});WLABS.forEach((w,k)=>{m=Math.min(m,labPrice(wlab(k),i.id))})}catch(e){} FROMP[i.id]=isFinite(m)?m:i.price} return FROMP[i.id]}
-const clinicWord=n=>`В ${n} ${plural(n,'клинике','клиниках','клиниках')}`;
+const clinicWord=n=>`Онлайн в ${n} ${plural(n,'клинике','клиниках','клиниках')}`;
+const onlineCount=i=>fullCount([canon(i.id)]);
 const isBlood=i=>/кров/i.test(i.bio);
 const bloodOf=L=>(L&&L.blood)||380; // взятие крови: у Инвитро на Кушелевской 250 ₽ (Figma 620:26285), иначе 380 ₽
 function hash(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)>>>0}return h}
@@ -183,6 +184,7 @@ function slide(prev,dir){
   });
 }
 function go(view,push=true,anim=push){
+  saveCart();
   const prev=snap();
   if(push&&cur){cur.scroll=prev?prev.top:0;stack.push(cur);}
   cur=view; closeSheet(); render(view);
@@ -208,6 +210,7 @@ function addCart(id){id=canon(id);if(!cart.has(id)){cart.set(id,{on:true});if(LA
 function delCart(id){cart.delete(canon(id))}
 function toggleCart(id){inCart(id)?delCart(id):addCart(id)}
 function refresh(){
+  saveCart();
   $$('[data-cart]').forEach(b=>{b.outerHTML=b.dataset.k?rowBtn(b.dataset.cart,b.dataset.k):btnHTML(b.dataset.cart,b.dataset.up)});
   if(cur&&cur.s==='detail'){setDetailAdd(cur.id);updWhere();}
   if(cur&&cur.s==='clinic') clRefreshList();
@@ -241,7 +244,7 @@ function tagsHTML(i){
 const priceHTML=(i,lg)=>`<div class="prs"><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>`; // 439:110840: только «от»
 function cardHTML(i){
   return `<article class="card tap" data-open="${i.id}">
-    <div class="ctop"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(i.clinics)}</div><div class="tags">${tagsHTML(i)}</div></div>
+    <div class="ctop"><div class="cn">${esc(i.name)}</div><div class="cc">${clinicWord(onlineCount(i))}</div><div class="tags">${tagsHTML(i)}</div></div>
     ${priceHTML(i)}
     ${btnHTML(i.id,1)}
   </article>`;
@@ -256,7 +259,7 @@ function rowBtn(id,mode){
 const listName=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/\s+,/g,',').trim(); // в списках — короткие названия, как в макетах (без скобок)
 function rowHTML(i,mode,tags,q){
   return `<article class="srow tap" data-open="${i.id}">
-    <div class="sl"><div class="cn">${q?hlName(listName(i.name),q):esc(listName(i.name))}</div><div class="cc">${clinicWord(i.clinics)}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>${rowBtn(i.id,mode||'mini')}
+    <div class="sl"><div class="cn">${q?hlName(listName(i.name),q):esc(listName(i.name))}</div><div class="cc">${clinicWord(onlineCount(i))}</div>${tags?`<div class="tags">${tagsHTML(i)}</div>`:''}<span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>${rowBtn(i.id,mode||'mini')}
   </article>`;
 }
 function miniAddRow(i){ // «Вместе с этим сдают», «Часто добавляют», «Популярные»
@@ -424,7 +427,7 @@ function openUpsell(id){ // только при добавлении с дета
       <div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
       <div class="upill">${SUCCESS}</div>
       <h2>Добавили в корзину</h2>
-      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(i.clinics)}</span></div><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>
+      <div class="upitem"><div class="tx"><b>${esc(i.name)}</b><span>${clinicWord(onlineCount(i))}</span></div><span class="pr"><i>от</i><b>${fmt(fromPrice(i))}</b></span></div>
     </div>
     <div class="csec slist" style="padding-bottom:4px"><div class="sh">Вместе с этим сдают</div><div class="rows3">${related([id],8).map(x=>rowHTML(x,'full')).join('')}</div></div>
   </div>
@@ -571,6 +574,7 @@ function labHead(L,act,rt){
     <div class="tx"><b>${esc(L.n)}</b><span class="ad">${esc(L.a)}</span>${rt&&isClinic(L)&&L.rate?`<span class="lrt">${FIG.star}<span>${String(L.rate).replace('.',',')}</span><i></i><span>${plRev(L.rev||36)}</span></span>`:''}<span class="mt"><u style="background:${L.mc}"></u>${esc(L.metro)}, ${L.md}</span></div>${act||''}</div>`;
 }
 function renderCart(){
+  saveCart();
   const b=$('#cart-body');
   if(!cart.size){
     // пустая корзина (Figma 439:111882): популярные — те же 8 анализов, строки с круглой кнопкой
@@ -1012,7 +1016,7 @@ $('#ph').addEventListener('click',e=>{
   if(d.q){cur.q=d.q;renderGS(d.q);return}
   if(d.jump){window.__chipLock&&window.__chipLock();t.parentNode.scrollTo({left:t.offsetLeft-16,behavior:'smooth'});$$('#d-chips .chip').forEach(c=>c.classList.toggle('on',c===t));$('#'+d.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
   const a=d.act;
-  if(a&&(bkAct(a,t)||chgAct(a)||rxAct(a))) return;
+  if(a&&(freeAct(a)||bkAct(a,t)||chgAct(a)||rxAct(a))) return;
   switch(a){
     case 'back': if(curScr()==='s-res'){resetTo({s:'ok'});break} back(); break;
     case 'resok': if(PAID){PAID.res=true;if(PAID.order)PAID.order.consent=true} resetTo({s:'ok'}); break;
@@ -1157,7 +1161,6 @@ const DF={pts:false,full:false,metro:new Set(),dist:new Set(),sort:'pop'};
 MV.metro=new Set(); MV.dist=new Set();
 const GEO={ctx:'detail',tab:'metro',q:'',metro:new Set(),dist:new Set()};
 const SORTS=[['pop','Популярные'],['price','По цене']];
-const WFREE=new Set(); // бесплатных (ОМС) карточек в выборке нет; правило «бесплатные в конце» заложено
 const geoN=F=>F.metro.size+F.dist.size;
 const geoOk=(F,metros,dist)=>!geoN(F)||metros.some(m=>F.metro.has(m))||F.dist.has(dist);
 const plRev=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'отзыв':a>=2&&a<=4&&(b<12||b>14)?'отзыва':'отзывов')};
@@ -1197,14 +1200,15 @@ function wApply(focus){ if(!focus&&DF.focus){focus=DF.focus;} DF.focus=null;
   // ТЗ 2.5: «Популярные» — по одному самому популярному филиалу каждой интегрированной сети (по цене), затем остальные интегрированные (по цене),
   // затем платные обычные клиники (по цене «от»), бесплатные в конце. «По цене» — платные по возрастанию, затем бесплатные.
   const metas=cards.map(c=>wMeta(c,ids,id));
-  metas.forEach(m=>{const br=WLABS[m.k].brand; m.free=WFREE.has(m.k); m.integ=br!=='rem'; m.br=br;});
+  metas.forEach(m=>{const br=WLABS[m.k].brand; m.free=false; m.integ=br!=='rem'; m.br=br;});
   const top=new Map(); metas.filter(m=>m.integ&&!m.free).forEach(m=>{const t=top.get(m.br); if(!t||m.rv>t.rv||(m.rv===t.rv&&m.p<t.p)) top.set(m.br,m)});
   const grp=m=>m.free?3:!m.integ?2:([...top.values()].includes(m)?0:1);
   const S={pop:(a,b)=>grp(a)-grp(b)||a.p-b.p||a.o-b.o, price:(a,b)=>(a.free-b.free)||a.p-b.p||a.o-b.o};
   const arr=metas.sort(S[DF.sort]||S.pop);
   const after=cards[cards.length-1].nextSibling; // карточки подряд, в порядке сортировки, на прежнем месте
   arr.forEach(o=>{box.insertBefore(o.c,after); o.c.classList.toggle('woff',!o.ok)});
-  let em=box.querySelector('.wempty'); const any=arr.some(o=>o.ok);
+  const freeN=freeApply(box);
+  let em=box.querySelector('.wempty'); const any=arr.some(o=>o.ok)||freeN>0;
   if(!any&&!em){box.insertAdjacentHTML('afterbegin',`<div class="wempty">${EMPTY_TX('фильтров')}</div>`)} else if(any&&em) em.remove();
 }
 function sortSheet(){
@@ -1222,7 +1226,8 @@ function applyGeo(){const F=GEO.ctx==='detail'?DF:MV; if(F===MV){MV.qfFocus='f-g
 function geoData(){
   let pool;
   if(GEO.ctx==='detail'){const id=stack.length&&stack[stack.length-1].id, ids=[...new Set([...(id?[id]:[]),...cart.keys()])];
-    pool=WGEO.map((g,k)=>({m:g.m,d:g.d,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(wlab(k),x)))})).filter(o=>o.ok);}
+    pool=WGEO.map((g,k)=>({m:g.m,d:g.d,ok:(!DF.pts||!WNOPTS.has(k))&&(!DF.full||ids.every(x=>labHas(wlab(k),x)))})).filter(o=>o.ok);
+    if(!DF.pts)pool.push(...FREE_CLINICS.map(c=>({m:c.metro.map(m=>m.name),d:c.district})));}
   else {const ids=mapIds(); pool=LABS.filter(L=>(!MV.pts||L.pts)&&(!MV.full||labFor(L,ids).full)&&labFor(L,ids).k>0).map(L=>({m:[L.metro],d:L.dist}));}
   const mc=new Map(), dc=new Map();
   pool.forEach(o=>{o.m.forEach(m=>mc.set(m,(mc.get(m)||0)+1)); dc.set(o.d,(dc.get(o.d)||0)+1)});
@@ -1247,12 +1252,22 @@ function renderGeo(){
 
 /* start: #analyses, #cat-<id> (категория), #all/#find (поиск по анализам), #search (общий поиск), #cart, #map, #lab, #pat, #res, #ok,
    #clinic (клиника с анализом), #clinic-lab (лаборатория), #orders (Мои записи), #order (детали заказа) */
+const CART_STORAGE='vitrina-cart-v1';
+function saveCart(){try{localStorage.setItem(CART_STORAGE,JSON.stringify({items:[...cart],lab:LAB?LAB.id:null}));}catch(e){}}
+function restoreCart(){try{
+  const saved=JSON.parse(localStorage.getItem(CART_STORAGE)||'null'); if(!saved||!Array.isArray(saved.items))return;
+  saved.items.forEach(entry=>{if(Array.isArray(entry)&&items[entry[0]])cart.set(canon(entry[0]),{on:entry[1]?.on!==false})});
+  LAB=LABS.find(L=>L.id===saved.lab)||(/^w\d+$/.test(saved.lab||'')&&WLABS[+saved.lab.slice(1)]?wlab(+saved.lab.slice(1)):null);
+}catch(e){cart.clear();LAB=null;}}
+window.addEventListener('pagehide',saveCart);
+restoreCart();
 const start=(location.hash||'').slice(1);
 cur={s:'home'}; show('s-home');
 const demo=()=>['Пролактин','Билирубин общий','Глюкоза','Ферритин'].forEach(n=>{const i=DATA.items.find(x=>x.name===n||x.name.startsWith(n));if(i)addCart(i.id)});
 const m=start.match(/^cat-(\w+)$/);
 if(m&&cats[m[1]]){go({s:'an',q:''});go({s:'ctg',c:m[1]});}
 else if(start==='all'||start==='find'){go({s:'an',q:''});go({s:'cat',q:''});}
+else if(start==='free-clinics'){go({s:'an',q:''});go({s:'detail',id:'hormones-03'});requestAnimationFrame(()=>{const card=$('#b-where .free-list');if(card)card.scrollIntoView()});}
 else if(start==='analyses') go({s:'an',q:''});
 else if(start==='pat'){demo();LAB=LABS[0];go({s:'cart'});go({s:'pat'});}
 else if(start==='res'){demo();LAB=LABS[0];const t=cartTotals();const d=new Date();d.setDate(d.getDate()+14);PAID={lab:LAB,total:t.total-ptsOff(t.total),ids:t.ids.slice(),until:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};t.ids.forEach(id=>cart.delete(id));go({s:'res'});}

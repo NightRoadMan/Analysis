@@ -177,18 +177,7 @@ WHERE = WHERE[:_rc] + _rnew + WHERE[_rc + len(_rcard):]
 # 4702:65515/65599: карточки «Где сдать» скруглены на 16, без значка на логотипе
 WHERE = WHERE.replace('background-color:#FFFFFF;border-radius:32px', 'background-color:#FFFFFF;border-radius:16px')
 WHERE = re.sub(r'<svg[^>]*style="left:32px;top:32px;[^"]*">.*?</svg>', '', WHERE, flags=re.S)
-# бесплатная клиника в конце списка (ТЗ 2.5: бесплатные карточки в конце, без кнопок)
-_fc = _rnew.replace('Рэмси Диагностика на Конституции', 'Городская поликлиника № 51').replace('пл. Конституции, д. 7', 'пр. Космонавтов, д. 33–35').replace('Московская, 1 км', 'Московская, 1,8 км')
-_fc = re.sub(r'<div[^>]*>Парк Победы, 1,6 км</div>', '', _fc)
-_fc = _fc.replace('data-wcl="9"', 'data-wcl="free"')
-_b = _fc.find('<div style="align-items:start;align-self:stretch;box-sizing:border-box;display:flex;flex-direction:column;gap:8px"><div style="align-items:center;align-self:stretch;background-color:#61B7C6')
-assert _b > 0
-_fc = _fc[:_b] + _fc[_b + len(_elem(_fc, _b)):]
-_fc = re.sub(r'<div style=\'[^\']*\' class="cp" data-base="\d+">[^<]*</div>', '<div class="cpfree">Бесплатно по ОМС</div>', _fc)
-_fc = re.sub(r'<button class="lhrs".*?</button>', '', _fc, flags=re.S)
-_fc = re.sub(r'background-image:url\(data:[^)]*\)(, url\(data:[^)]*\))?', 'background-image:url(@@FREELOGO@@)', _fc, count=1)
-_fc = _fc.replace('data-clinic-add=""', '')
-# поликлиника ОМС убрана из «Где сдать» (Артем, 26.11: «Такого не нужно вообще нигде»)
+# Бесплатные клиники собираются отдельным компонентом free.js, без платных CTA.
 for _w in WLABS:
     if _w['brand'] == 'rem':
         _w.update({'n': 'Рэмси Диагностика на Конституции', 'a': 'г. Санкт-Петербург, пл. Конституции, д. 7', 'metro': 'Московская', 'mc': '#0078C9', 'md': '1 км'})
@@ -221,8 +210,7 @@ def b64(path, mime='image/png'):
 A = f'{S}/assets'
 ASSET = {k: b64(f'{A}/{k}.png') for k in ['woman', 'man', 'child', 'basket', 'pin', 'gift', 'prep', 'passport', 'res1', 'res2', 'res3', 'callback', 'wave', 'empty-search'] if os.path.exists(f'{A}/{k}.png')}
 CLIMG = {k: b64(f'{A}/clinic/{k}.jpg', 'image/jpeg') for k in ['h-ramsay', 'm-ramsay', 'h-invitro', 'm-invitro', 'h-poly', 'm-poly', 'a1', 'a2', 'a3', 'thumb', 'doc']}
-FREELOGO = 'data:image/svg+xml,' + urllib.parse.quote("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect width='48' height='48' fill='#E6F4F6'/><path d='M16 34V16h16v18M21 34v-5h6v5M24 19v6M21 22h6' fill='none' stroke='#31858C' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/></svg>", safe="/:=' ")
-WHERE = WHERE.replace('@@FREELOGO@@', FREELOGO)
+FREE_ASSET = {k: b64(f'{A}/free/{k}.{ext}', mime) for k, ext, mime in [('photo','png','image/png'),('star','svg','image/svg+xml'),('dot','svg','image/svg+xml'),('clock','svg','image/svg+xml'),('chevron','svg','image/svg+xml'),('phone','svg','image/svg+xml'),('phone-dot','svg','image/svg+xml')]}
 SUCCESS = open(f'{A}/success.svg').read().strip()
 FAIL = open(f'{A}/failed.svg').read().strip()
 
@@ -269,6 +257,7 @@ consts = '\n'.join([
     'const CATIMG=' + js(CATIMG) + ';',
     'const SUCCESS=' + js(SUCCESS) + ';',
     'const CLIMG=' + js(CLIMG) + ';',
+    'const FREE_ASSET=' + js(FREE_ASSET) + ';',
     'const CHEVW=' + js(p['CHEVW']) + ';',
     'const SEARCHIC=' + js(p['SEARCHIC']) + ';',
     'const CLEARIC=' + js(p['CLEARIC']) + ';',
@@ -285,7 +274,7 @@ rep = {
     '@@CSS@@': css, '@@HOME@@': h, '@@SB@@': theme(p['SB']), '@@BACK@@': theme(p['BACK']),
     '@@SEARCHIC@@': p['SEARCHIC'], '@@CLEARIC@@': p['CLEARIC'], '@@TABBAR@@': theme(p['TABBAR']).replace('#F4F5F6 0%, #F4F5F600 82%', 'var(--fgrad) 0%, var(--fgrad0) 82%').replace('background-color:#EDEDED','background-color:var(--tab-on)').replace('inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 #FFFFFF','inset 0 1px 0 var(--tab-hl), inset 0 -1.5px 0 var(--tab-hl)').replace('#E6E6E6 0px 40px 30px -40px inset','var(--tab-hl2) 0px 40px 30px -40px inset'),
     '@@CHEVW@@': p['CHEVW'], '@@BASKET@@': p['BASKET'], '@@HOMEIND@@': p['IC']['homeind'],
-    '@@FAILSVG@@': FAIL, '@@CONSTS@@': consts, '@@JS@@': open(f'{B}/app.js').read().replace('/*@@MODULES@@*/', open(f'{B}/clinic.js').read() + '\n' + open(f'{B}/orders.js').read() + '\n' + open(f'{B}/book.js').read() + '\n' + open(f'{B}/chg.js').read() + '\n' + open(f'{B}/rx.js').read() + '\n' + open(f'{B}/swipe.js').read()),
+    '@@FAILSVG@@': FAIL, '@@CONSTS@@': consts, '@@JS@@': open(f'{B}/app.js').read().replace('/*@@MODULES@@*/', open(f'{B}/clinic.js').read() + '\n' + open(f'{B}/orders.js').read() + '\n' + open(f'{B}/book.js').read() + '\n' + open(f'{B}/chg.js').read() + '\n' + open(f'{B}/rx.js').read() + '\n' + open(f'{B}/swipe.js').read() + '\n' + open(f'{B}/free.js').read()),
 }
 out = shell
 for k in ['@@CSS@@', '@@HOME@@', '@@SB@@', '@@BACK@@', '@@SEARCHIC@@', '@@CLEARIC@@', '@@TABBAR@@', '@@CHEVW@@',
