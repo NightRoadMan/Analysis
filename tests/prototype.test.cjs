@@ -14,6 +14,7 @@ function freeContext(){
     const DF={pts:false,metro:new Set(),dist:new Set()};
     const geoOk=(F,m,d)=>!(F.metro.size+F.dist.size)||m.some(m=>F.metro.has(m))||F.dist.has(d);
     let markup='';const box={querySelector:()=>null,insertAdjacentHTML:(_,html)=>markup=html};
+    let cur={s:'detail',id:'hormones-03'},opened=null;const openClinic=(...args)=>opened=args;
     let sheet='',message='';const openSheet=s=>sheet=s,hi=()=>'',toast=s=>message=s,SC={ev:()=>{}};
     ${read('src/build/free.js')}`,c);
   return c;
@@ -73,4 +74,38 @@ test('assembled HTML has valid scripts and embeds every free-clinic asset',()=>{
     assert.match(uri,/^data:image\//);assert.ok(Buffer.from(uri.split(',')[1],'base64').length>0,name);
   }
   assert.doesNotMatch(html,/@@(?:CSS|JS|MODULES|CONSTS|FAILSVG)@@|https:\/\/www.figma.com\/api\/mcp\/asset/);
+});
+
+test('free clinic header opens shared detail with analysis context',()=>{
+  const c=freeContext();
+  assert.match(vm.runInContext('freeCard(FREE_CLINICS[0])',c),/data-act="free-open:poly51"/);
+  assert.equal(vm.runInContext("freeAct('free-open:poly51')",c),true);
+  assert.deepEqual(Array.from(vm.runInContext('opened',c)),['poly','hormones-03']);
+});
+function freeDetailContext(ctx=null){
+  const source=read('src/build/clinic.js');
+  const c=vm.createContext({});
+  vm.runInContext(`const items=Object.fromEntries([['hormones-03','Пролактин'],['general-01','Клинический анализ крови с лейкоформулой и СОЭ'],['x-creat','Креатинин'],['hematology-02','Общий анализ крови с лейкоцитарной формулой'],['general-02','Общий анализ крови без лейкоформулы + СОЭ']].map(([id,name])=>[id,{name}]));
+    const CL={src:'poly',ctx:${JSON.stringify(ctx)},q:'',only:${!!ctx}},norm=s=>s.toLowerCase(),esc=String,fmt=n=>n+' ₽',clNm=(P,id)=>items[id].name,isBlood=()=>true;
+    const SEARCHIC='',FX='',CLP={flask:''},CLSV=()=>'',clAnalyses=()=>[];
+    const footer={hidden:false},body={style:{}},$=s=>s==='#f-clinic'?footer:body,curScr=()=>'s-clinic';
+    ${source.slice(source.indexOf('const CLFREE='),source.indexOf('const CL={'))}
+    ${source.slice(source.indexOf('const clBlood='),source.indexOf('function clInfo('))}
+    ${source.slice(source.indexOf('function clPrices('),source.indexOf('function clPromo('))}
+    ${source.slice(source.indexOf('function renderClinicFooter('),source.indexOf('function clView('))}`,c);
+  return c;
+}
+test('free detail shows both Figma price states without online booking or points',()=>{
+  for(const ctx of [null,'hormones-03']){
+    const c=freeDetailContext(ctx);
+    const html=vm.runInContext("clPrices(clPlace('poly'))",c);
+    assert.doesNotMatch(html,/data-cla=|cl-acts|cl-ptsbar|Записаться|В корзину/);
+    assert.match(html,/Уточняйте по телефону/);
+    assert.match(html,/Взятие крови/);
+    if(ctx){assert.match(html,/Пролактин/);assert.match(html,/310 ₽/);assert.match(html,/610 ₽/);assert.doesNotMatch(html,/Приём невролога/);}
+    else{assert.match(html,/Приём невролога/);assert.match(html,/1800 ₽/);assert.match(html,/290 ₽/);}
+    vm.runInContext('renderClinicFooter()',c);
+    assert.equal(vm.runInContext('footer.hidden',c),true);
+    assert.equal(vm.runInContext("clPlace('poly').L",c),null);
+  }
 });

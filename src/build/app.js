@@ -1267,7 +1267,9 @@ const demo=()=>['Пролактин','Билирубин общий','Глюко
 const m=start.match(/^cat-(\w+)$/);
 if(m&&cats[m[1]]){go({s:'an',q:''});go({s:'ctg',c:m[1]});}
 else if(start==='all'||start==='find'){go({s:'an',q:''});go({s:'cat',q:''});}
-else if(start==='free-clinics'){go({s:'an',q:''});go({s:'detail',id:'hormones-03'});requestAnimationFrame(()=>{const card=$('#b-where .free-list');if(card)card.scrollIntoView()});}
+else if(start==='clinic-free'||start==='clinic-free-prices'){go({s:'an',q:''});go(clView('poly',null,start==='clinic-free-prices'?'prices':'info'));}
+else if(start==='clinic-free-analysis'){go({s:'an',q:''});go({s:'detail',id:'hormones-03'});go(clView('poly','hormones-03','prices'));}
+else if(start==='free-clinics'){go({s:'an',q:''});go({s:'detail',id:'hormones-03'});requestAnimationFrame(()=>{const card=$('#b-where .free-card');if(card)card.scrollIntoView()});}
 else if(start==='analyses') go({s:'an',q:''});
 else if(start==='pat'){demo();LAB=LABS[0];go({s:'cart'});go({s:'pat'});}
 else if(start==='res'){demo();LAB=LABS[0];const t=cartTotals();const d=new Date();d.setDate(d.getDate()+14);PAID={lab:LAB,total:t.total-ptsOff(t.total),ids:t.ids.slice(),until:d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};t.ids.forEach(id=>cart.delete(id));go({s:'res'});}

@@ -47,8 +47,22 @@ const CLREV=[
   {n:'Александра М.',d:'10.11.2026',s:4,badge:'Проверен модератором',av:'a2',ref:'place',an:['Гликированный','Холестерин','Креатинин','Глюкоза'],t:'Сдавала чекап: гликированный гемоглобин, холестерин и креатинин. Администратор заранее напомнила прийти натощак и спросила, какие лекарства принимаю. Медсестра очень аккуратная, синяка не осталось.',c:0,l:0},
   {n:'Евгения',d:'28.10.2026',s:4,badge:'После записи',av:'a3',ref:'doc',an:[],t:'Была на приёме у терапевта, всё объяснил, назначил обследование. Записывалась через приложение, перенос времени прошёл без проблем.',c:0,l:2}
 ];
+/* Бесплатная поликлиника — Figma 636:28865, 636:29515, 636:28993. */
+const CLFREE={kind:'free',key:'poly',L:null,name:'Городская поликлиника № 51',
+  addr:'пр. Космонавтов, д. 33–35',metro:'Московская',mc:'#55A0FF',md:'1,8 км',
+  about:'Городская поликлиника № 51 Московского района — государственная поликлиника для взрослых. Приём бесплатно по полису ОМС, есть и платные услуги. Больше 200 врачей, в том числе травматолог-ортопед, невролог, врач УЗИ и функциональной диагностики. Доступная среда: лифт, кнопка вызова персонала, парковка для людей с инвалидностью.',
+  phone:'+7 (812) 241-28-33',sched:'Пн – пт, с 8:00 до 20:00',today:'08:00 – 20:00',wd:'08:00 – 20:00',we:'Уточняйте',
+  hero:'h-poly',map:'m-poly',rate:'4.0',rcount:'1 300 отзывов',
+  ach:[['medal','Бесплатно по ОМС'],['thumb','Поликлиника для взрослых']],
+  svc:[['Приём участкового терапевта',null],['Приём невролога',1800],['Приём травматолога-ортопеда',null],['УЗИ органов брюшной полости',1600],['ЭКГ',null]],
+  doctors:null,promo:null};
 /* место = лаборатория из корзинной модели (L) + шаблон сети */
 function clPlace(src){
+  if(src==='poly'){
+    const ctx=CL.ctx, an=ctx?[[items[ctx].name,310,ctx],['Клинический анализ крови с лейкоформулой и СОЭ',610,'general-01'],['Креатинин',720,'x-creat'],['Общий анализ крови с лейкоцитарной формулой',350,'hematology-02'],['Общий анализ крови без лейкоформулы + СОЭ',null,'general-02']]
+      :[['Клинический анализ крови с лейкоформулой и СОЭ',null,'general-01'],['Креатинин',290,'x-creat'],['Общий анализ крови с лейкоцитарной формулой',560,'hematology-02'],['Общий анализ крови без лейкоформулы + СОЭ',null,'general-02']];
+    return {...CLFREE,an:an.filter((r,i)=>an.findIndex(x=>x[2]===r[2])===i)};
+  }
   const L=src==='kush'?KUSH:(typeof src==='string'&&src.startsWith('w')?clW(+src.slice(1)):LABS.find(x=>x.id===src));
   const B=CLBRAND[L.brand.k];
   const kushB=L===KUSH?{rate:'5.0',rcount:'1 оценка'}:L.brand.k==='rem'?{}:{ /* Рэмси — рейтинг из макета 620:22245 */rate:L.rate?String(L.rate).replace(',','.'):B.rate,rcount:L.rev?`${L.rev} ${plural(L.rev,'отзыв','отзыва','отзывов')}`:B.rcount};
@@ -118,7 +132,7 @@ function clPrices(P){
   const svc=(P.svc||[]).filter(r=>!nq||norm(r[0]).includes(nq));
   const fan=(P.an||[]).filter(r=>!nq||norm(r[0]).includes(nq));
   let body='';
-  if(P.kind==='free'){const an=fan.filter(r=>r[2]!=='hormones-03'||CL.ctx==='hormones-03').map(r=>{const i=items[r[2]];return `<article class="cl-pc"><div class="n">${esc(i?clNm(P,r[2]):r[0])}</div><div class="cl-pp"><b>${r[1]==null?'Уточняйте по телефону':fmt(r[1])}</b></div>${i&&isBlood(i)?clBlood(1200):''}</article>`}).join('');
+  if(P.kind==='free'){const an=fan.map(r=>{const i=items[r[2]];return `<article class="cl-pc"><div class="n">${esc(i?clNm(P,r[2]):r[0])}</div><div class="cl-pp"><b>${r[1]==null?'Уточняйте по телефону':fmt(r[1])}</b></div>${i&&isBlood(i)?clBlood(1200):''}</article>`}).join('');
     body=CL.only?an:svc.map(r=>clSvc(P,r)).join('')+an;}
   else if(P.kind==='clinic'&&!CL.only){
     const rows=[]; if(CL.ctx&&ids.includes(CL.ctx)) rows.push(clRow(P,CL.ctx));
@@ -139,6 +153,7 @@ function clPromo(P){
   return `<div class="cl-pane"><div class="cl-promo"><div class="im"><em>${P.promo[1]}</em></div><div class="tx">${esc(P.promo[0])}</div></div><div class="cl-promo"><div class="im y"><em>Постоянно</em></div><div class="tx">Баллы за каждую запись</div></div></div>`;
 }
 function clDocs(P){
+  if(P.kind==='free'&&!P.doctors) return `<div class="cl-pane"><div class="empty"><b>Врачи поликлиники</b><span>Информацию о специалистах и расписании уточняйте по телефону ${P.phone}.</span><button class="btn t" data-act="cl-call">Позвонить</button></div></div>`;
   if(!P.doctors) return `<div class="cl-pane"><div class="empty"><b>Врачей нет</b><span>В лаборатории только сдают анализы. Записаться к врачу можно в клиниках рядом.</span></div></div>`;
   return `<div class="cl-pane">${P.doctors.map((x,k)=>`<div class="cl-doc"><div class="ava" style="background-image:url(${k===0?CLIMG.doc:''})"></div><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}</div>`;
 }
@@ -168,6 +183,7 @@ function clReviews(P){
 }
 function renderClinic(keep){
   const s=$('#s-clinic'), y=s.scrollTop, P=clPlace(CL.src);
+  s.classList.toggle('cl-free',P.kind==='free');
   $('#cl-title').textContent=P.name;
   const hero=P.hero?`<div class="cl-hero" style="background-image:url(${CLIMG[P.hero]})">`:`<div class="cl-hero gen"><span class="lg" style="background-image:url(${LOGO[P.L.brand.k]})"></span>`;
   $('#cl-body').innerHTML=`${hero}<div class="cl-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="cl-rate">${SV.star}<b>${P.rate}</b><span>${P.rphoto||P.rcount}</span></div></div>
@@ -216,7 +232,8 @@ function openClinic(src,ctx,tab){
 }
 function clSetLab(L){LAB=L} // предпочтение корзины, галочки не трогаем (ТЗ 2.6)
 function clAct(kind,id){
-  const P=clPlace(CL.src), L=P.L, nm=shortName(items[id].name);
+  const P=clPlace(CL.src); if(P.kind==='free')return;
+  const L=P.L, nm=shortName(items[id].name);
   if(kind==='rm'){delCart(id);if(!cart.size)LAB=null;clRefreshList();toast(`${nm} убран из корзины`);SC.ev('cl-rm');return}
   if(kind==='here'){clSetLab(L);clRefreshList();toast(`Сдадите в ${L.n}`);SC.ev('cl-here');return} // без «Заменить филиал?» — шторка удалена из макетов
   if(kind==='one'){startOne(id,L);return}

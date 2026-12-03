@@ -1340,7 +1340,7 @@ button.mo-ln{text-decoration:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#E66161}}
 
 /* Бесплатная клиника — Figma 6635:60383, только деталька анализа. */
-.free-list{display:flex;flex-direction:column;gap:16px;width:100%;margin-top:16px;color:var(--ink)}
+.free-list{display:contents;color:var(--ink)}
 .free-card{display:flex;flex-direction:column;gap:16px;padding:24px;width:100%;border:1px solid var(--border);border-radius:16px;background:var(--raised);overflow:hidden}
 .free-head{display:flex;gap:16px;align-items:flex-start}
 .free-photo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:cover}
@@ -1357,3 +1357,11 @@ button.mo-ln{text-decoration:none}
 .free-contact .free-chevron{margin-left:-8px}
 .free-contact:focus-visible{outline:2px solid var(--brand-ink);outline-offset:4px;border-radius:4px}
 @media(max-width:360px){.free-card{padding:20px}.free-contact{gap:4px;font-size:12px}.free-head{gap:12px}}
+
+/* Бесплатная деталька использует общий экран клиники; цены без онлайн-записи. */
+.free-head{width:100%;text-align:left}
+.free-head:focus-visible{outline:2px solid var(--brand-ink);outline-offset:4px;border-radius:4px}
+.cl-free .cl-pane.prices{padding-top:24px;gap:24px}
+.cl-free .cl-list{gap:20px}
+.cl-free .cl-pc{padding:16px;border:1px solid var(--border);box-shadow:0 18px 32px -2px rgba(63,64,69,.12)}
+.cl-free .cl-mapimg{background-size:cover}

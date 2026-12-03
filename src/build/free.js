@@ -10,12 +10,12 @@ const FREE_CLINICS=[{
 const freeIcon=(name,cls='')=>`<img class="free-icon ${cls}" src="${FREE_ASSET[name]}" alt="">`;
 function freeCard(c){
   return `<article class="free-card" data-free-clinic="${c.id}" aria-label="Бесплатная клиника: ${esc(c.name)}">
-    <div class="free-head"><img class="free-photo" src="${FREE_ASSET.photo}" alt="">
+    <button class="free-head" type="button" data-act="free-open:${c.id}" aria-label="Открыть ${esc(c.name)}"><img class="free-photo" src="${FREE_ASSET.photo}" alt="">
       <div class="free-info"><h3>${esc(c.name)}</h3><div class="free-address">${esc(c.address)}</div>
         <div class="free-rating">${freeIcon('star')}<span>${c.rating}</span>${freeIcon('dot','free-dot')}<span>${c.reviews}</span></div>
         ${c.metro.map(m=>`<div class="free-metro"><i style="background:${m.color}"></i><span>${esc(m.name)}${m.distance?', '+m.distance:''}</span></div>`).join('')}
       </div>
-    </div>
+    </button>
     <button class="free-contact" data-act="free-hours:${c.id}" aria-label="График работы ${esc(c.name)}">${freeIcon('clock')}<span>${c.hours}</span>${freeIcon('chevron','free-chevron')}</button>
     <button class="free-contact" data-act="free-call:${c.id}" aria-label="Позвонить в ${esc(c.name)}: ${c.phone}">${freeIcon('phone')}<span>${c.phone}</span>${freeIcon('phone-dot','free-dot')}<span>Позвонить</span>${freeIcon('chevron','free-chevron')}</button>
   </article>`;
@@ -28,6 +28,7 @@ function freeApply(box){
 }
 function freeAct(a){
   const [action,id]=a.split(':'),c=FREE_CLINICS.find(c=>c.id===id); if(!c)return false;
+  if(action==='free-open'){openClinic('poly',cur&&cur.s==='detail'?cur.id:null);return true;}
   if(action==='free-hours'){
     openSheet(`<div class="sbody"><div class="csec" style="border-radius:0 0 24px 24px"><div class="sh">График работы</div><b>${esc(c.name)}</b><div class="hrs">${c.week.map(([day,h])=>`<div class="hr"><span>${day}</span><b>${h}</b></div>`).join('')}</div></div></div><div class="sfoot"><button class="big wide" data-act="close">Понятно</button>${hi()}</div>`);return true;
   }
