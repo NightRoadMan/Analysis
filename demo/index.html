@@ -1352,7 +1352,6 @@ button.mo-ln{text-decoration:none}
 
 /* Бесплатная клиника — Figma 6635:60383, только деталька анализа. */
 .free-list{display:flex;flex-direction:column;gap:16px;width:100%;margin-top:16px;color:var(--ink)}
-.free-list h2{font-size:20px;line-height:26px;margin:0;font-weight:600}
 .free-card{display:flex;flex-direction:column;gap:16px;padding:24px;width:100%;border:1px solid var(--border);border-radius:16px;background:var(--raised);overflow:hidden}
 .free-head{display:flex;gap:16px;align-items:flex-start}
 .free-photo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:cover}
@@ -3512,7 +3511,7 @@ function freeCard(c){
 function freeApply(box){
   const old=box.querySelector('.free-list'); if(old)old.remove();
   const visible=FREE_CLINICS.filter(c=>!DF.pts&&geoOk(DF,c.metro.map(m=>m.name),c.district));
-  if(visible.length)box.insertAdjacentHTML('beforeend',`<section class="free-list" aria-label="Бесплатные клиники"><h2>Бесплатные клиники</h2>${visible.map(freeCard).join('')}</section>`);
+  if(visible.length)box.insertAdjacentHTML('beforeend',`<div class="free-list">${visible.map(freeCard).join('')}</div>`);
   return visible.length;
 }
 function freeAct(a){
