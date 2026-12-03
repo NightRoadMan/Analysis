@@ -251,7 +251,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cb.on i{background:var(--brand);border-color:var(--brand)}
 .cb.y.on i{background:var(--yellow);border-color:var(--yellow)}
 .cb svg{display:none}.cb.on svg{display:block}
-.cb[disabled]{opacity:.35;cursor:not-allowed}
+.cb[disabled]{cursor:not-allowed}.cb[disabled] i{background:var(--tint);border-color:var(--border)} /* задизейблен, как в 6044:53780 */
 .citem{display:flex;gap:8px;align-items:flex-start;padding-block:12px;border-bottom:1px solid var(--line)}
 .citem:first-child{padding-top:0}
 .citem .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
