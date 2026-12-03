@@ -1335,20 +1335,20 @@ button.mo-ln{text-decoration:none}
 /* тёмная тема: снеки и диск под корзинкой */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snack{background:#1E2B1F;color:#7BCB7E}:root:not([data-theme="light"]) .snack.warn{background:#3A2A12;color:#F3AA00}:root:not([data-theme="light"]) .nc-disc{background:rgba(255,255,255,.06)}}
 :root[data-theme="dark"] .nc-disc{background:rgba(255,255,255,.06)}
-/* свайп-удаление в корзине: красная кнопка с мусоркой справа (цвет Content/Negative приложения) */
-.csw{position:relative;overflow:hidden;border-bottom:1px solid var(--line);touch-action:pan-y;transition:height .22s ease,border-color .22s}
-.csw .citem{border-bottom:0;background:var(--base);position:relative;z-index:1;will-change:transform}
+/* удаление из корзины (Figma 6044:56268): ряд на всю ширину карточки, красная кнопка 68px у правого края, без скругления */
+.csw{position:relative;overflow:hidden;margin-inline:-16px;padding-inline:16px;touch-action:pan-y;transition:height .22s ease}
+.csw::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--line)}
+.csw .citem{border-bottom:0;background:var(--base);position:relative;z-index:1;will-change:transform;margin-inline:-16px;padding-inline:16px}
 .csw:first-child .citem{padding-top:0}
-.csw .cdel{position:absolute;right:0;top:12px;bottom:12px;width:64px;border:0;border-radius:16px;background:var(--neg);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer;transition:width .2s ease}
-.csw:first-child .cdel{top:0}
-.csw .cdel.full{width:calc(100% - 0px)}
-.csw .cdel:active{filter:brightness(.92)}
+.csw .cdel{position:absolute;right:0;top:0;bottom:1px;width:68px;border:0;border-radius:0;background:var(--neg);color:#fff;display:flex;align-items:center;justify-content:center;visibility:hidden;cursor:pointer;z-index:0}
+.csw .cdel svg{width:16px;height:16px}
+.csw .cdel:active{filter:brightness(.94)}
 .csw.dragging{user-select:none}
-.csw .rc .sbtn{transition:opacity .15s}.csw.open .rc .sbtn{opacity:0}
-.csw.gone{border-color:transparent}
-:root{--neg:#E66161}
-:root[data-theme="dark"]{--neg:#D85656}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#D85656}}
+.csw.gone::after{opacity:0}
+.big.neg{background:var(--neg);color:#fff}
+:root{--neg:#FF7777}
+:root[data-theme="dark"]{--neg:#E66161}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neg:#E66161}}
 
 </style>
 </head>
@@ -3401,19 +3401,39 @@ function openInapp(){
   SC.ev('inapp');
 }
 
-/* ---------- свайп влево по анализу в корзине: красная кнопка с мусоркой справа ---------- */
+/* ---------- удаление из корзины тремя способами (Figma 6044:56268) ----------
+   1) кнопка-мусорка в строке → шторка «Удалить анализ из корзины?» → снек «Анализ удален из корзины»;
+   2) свайп влево открывает красную кнопку 68px справа → по нажатию та же шторка → снек;
+   3) длинный свайп — красная полоса тянется за пальцем, удаляем сразу без шторки → снек. */
 const SW={open:null,drag:null,eat:false};
-const SW_W=76; // ширина кнопки 64 + зазор 12
-function swSet(w,x,anim){const c=w.querySelector('.citem');c.style.transition=anim?'transform .25s cubic-bezier(.2,.8,.2,1)':'none';c.style.transform=x?`translateX(${x}px)`:'';
-  const b=w.querySelector('.cdel');b.style.opacity=Math.min(1,-x/SW_W);b.tabIndex=x<=-SW_W?0:-1;
-  w.classList.toggle('open',x<0);}
+const SW_W=68;
+const swLong=w=>w.offsetWidth*.5; // порог длинного свайпа
+function swSet(w,x,anim){const c=w.querySelector('.citem'),b=w.querySelector('.cdel'),tr=anim?'transform .25s cubic-bezier(.2,.8,.2,1)':'none';
+  c.style.transition=tr;c.style.transform=x?`translateX(${x}px)`:'';
+  b.style.transition=anim?'width .25s cubic-bezier(.2,.8,.2,1)':'none';b.style.width=Math.max(SW_W,-x)+'px';
+  b.style.visibility=x<0?'visible':'hidden';b.tabIndex=x<=-SW_W?0:-1;
+  b.classList.toggle('long',-x>=swLong(w));w.classList.toggle('open',x<0);}
 function swClose(anim=true){if(SW.open&&SW.open.isConnected)swSet(SW.open,0,anim);SW.open=null}
-function swGone(w,done){ // ряд уезжает влево и схлопывается, затем удаляем
-  const c=w.querySelector('.citem');w.style.height=w.offsetHeight+'px';c.style.transition='transform .2s ease-in';c.style.transform='translateX(-110%)';
-  w.querySelector('.cdel').classList.add('full');
-  requestAnimationFrame(()=>{w.classList.add('gone');setTimeout(()=>{w.style.height='0px'},120)});
-  setTimeout(()=>{SW.open=null;done()},340);}
+function swRemove(id,w){ // ряд уезжает влево и схлопывается, затем удаляем и показываем снек
+  const done=()=>{SW.open=null;delCart(id);if(!cart.size)LAB=null;renderCart();updateFooters('s-cart');snack('Анализ удален из корзины')};
+  w=w||document.querySelector(`#cart-body .csw[data-sw="${id}"]`); if(!w)return done();
+  const c=w.querySelector('.citem'),b=w.querySelector('.cdel');w.style.height=w.offsetHeight+'px';
+  c.style.transition='transform .2s ease-in';c.style.transform='translateX(-100%)';b.style.visibility='visible';b.style.transition='width .2s ease-in';b.style.width='100%';
+  setTimeout(()=>{w.classList.add('gone');w.style.height='0px'},180);
+  setTimeout(done,420);}
+function swAsk(id){ // шторка подтверждения (6044:52948)
+  openSheet(`<div class="sbody"></div><div class="sfoot chgs"><div class="chev-ctl" data-act="close" style="color:var(--ink)">${SV.grabDown}</div>
+    <div class="sh" style="font-size:22px;line-height:28px">Удалить анализ из корзины?</div>
+    <p class="chgp">«${esc(items[id].name)}» пропадёт из корзины. Добавить его снова можно из каталога</p>
+    <button class="big wide neg" data-rmok="${id}">Удалить</button><button class="lnk" data-act="close">Отмена</button>${hi()}</div>`);}
+document.addEventListener('click',e=>{
+  const ok=e.target.closest('[data-rmok]');
+  if(ok){e.stopPropagation();const id=ok.dataset.rmok;closeSheet();swRemove(id);return}
+  if(e.target.closest('#sheet [data-act=close]')||e.target.id==='dim')setTimeout(()=>swClose(),0); // «Отмена» — строка закрывается
+  if(SW.eat&&!e.target.closest('.cdel')){e.stopPropagation();e.preventDefault()} // после свайпа не открывать анализ и не ставить галочку
+},true);
 document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#dim'))return; // шторка поверх — строку не трогаем
   const w=e.target.closest('#cart-body .csw');
   if(SW.open&&SW.open!==w&&!e.target.closest('.cdel')){swClose();SW.eat=true;setTimeout(()=>SW.eat=false,400)} // тап мимо — закрыть
   if(!w||e.target.closest('.cdel')||(e.pointerType==='mouse'&&e.button))return;
@@ -3423,16 +3443,16 @@ document.addEventListener('pointermove',e=>{const D=SW.drag;if(!D||e.pointerId!=
   const dx=e.clientX-D.x0,dy=e.clientY-D.y0;
   if(!D.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW.drag=null;return} if(Math.abs(dx)<8)return; D.on=true; try{D.w.setPointerCapture(e.pointerId)}catch(_){} D.w.classList.add('dragging')}
   e.preventDefault();
-  let x=D.base+dx; if(x>0)x=x/4; else if(x<-SW_W)x=-SW_W+(x+SW_W)/4; // за пределами кнопки — с сопротивлением
+  let x=D.base+dx; if(x>0)x=x/4; x=Math.max(x,-D.w.offsetWidth);
   D.dx=dx; swSet(D.w,x,false);
 },{passive:false});
 function swEnd(e){const D=SW.drag;if(!D||e.pointerId!==D.id)return;SW.drag=null;if(!D.on)return;
   D.w.classList.remove('dragging'); SW.eat=true; setTimeout(()=>SW.eat=false,50);
-  const x=D.base+D.dx; // свайп только открывает кнопку, удаление — по нажатию на неё
+  const x=D.base+D.dx;
+  if(-x>=swLong(D.w)){swRemove(D.w.dataset.sw,D.w);return} // длинный свайп — без шторки
   if(x<-SW_W/2){if(SW.open&&SW.open!==D.w)swClose();swSet(D.w,-SW_W,true);SW.open=D.w}
   else{swSet(D.w,0,true);if(SW.open===D.w)SW.open=null}}
 document.addEventListener('pointerup',swEnd,true);document.addEventListener('pointercancel',swEnd,true);
-document.addEventListener('click',e=>{if(SW.eat&&!e.target.closest('.cdel')){e.stopPropagation();e.preventDefault()}},true); // после свайпа не открывать анализ и не ставить галочку
 
 
 /* таббар: «Главная» и «Мои записи» работают, остальные вкладки — заглушки */
@@ -3467,7 +3487,7 @@ $('#ph').addEventListener('click',e=>{
     if(inCart(id)){const had=!!LAB;setLab();refresh();if(had)toast(`Сдадите в ${W.n}`);SC.ev('here');return}
     setLab();addCart(id);cart.get(canon(id)).on=true;refresh();openUpsell(id);
     return}
-  if(d.rm){const rm=()=>{delCart(d.rm);if(!cart.size)LAB=null;renderCart();updateFooters('s-cart');toast('Убрали из корзины')};const w=t.closest('.csw');w?swGone(w,rm):rm();return}
+  if(d.rm){swAsk(d.rm);return} // кнопка в строке или красная кнопка свайпа — переспрашиваем шторкой (6044:56268)
   if(d.ck){const v=cart.get(d.ck);v.on=!v.on;renderCart();updateFooters('s-cart');return}
   if(d.pat!==undefined){PATIENT=+d.pat;closeSheet();renderCart();return}
   if(d.pm){PAY.method=d.pm;renderCO();SC.ev('pm:'+d.pm);return}
