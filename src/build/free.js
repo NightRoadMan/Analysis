@@ -23,7 +23,7 @@ function freeCard(c){
 function freeApply(box){
   const old=box.querySelector('.free-list'); if(old)old.remove();
   const visible=FREE_CLINICS.filter(c=>!DF.pts&&geoOk(DF,c.metro.map(m=>m.name),c.district));
-  if(visible.length)box.insertAdjacentHTML('beforeend',`<section class="free-list" aria-label="Бесплатные клиники"><h2>Бесплатные клиники</h2>${visible.map(freeCard).join('')}</section>`);
+  if(visible.length)box.insertAdjacentHTML('beforeend',`<div class="free-list">${visible.map(freeCard).join('')}</div>`);
   return visible.length;
 }
 function freeAct(a){
